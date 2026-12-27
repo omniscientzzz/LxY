@@ -86331,6 +86331,22 @@ return v115.Data.Ragebot.Weapons.Enabled[arg] == true
 end
 
 return { getAction = function(arg)
+-- kairolab: with ROKE picked the player chooses the weapon. KH only plays ROKE's gaps (a melee weapon in hand), so
+-- use what is held and do not swap. A gun that is empty for good falls through to the normal pick.
+if v115.Data.Ragebot.KnifeMode == "HitHide" then
+local held = arg.ItemBehaviors:GetEquippedItem()
+if held ~= nil then
+if held.__type == "Melee" then
+return { Type = "Attack", Item = held }
+elseif held.__type ~= "Gun" then
+return nil
+elseif held:GetAmmo() > 0 then
+return { Type = "Attack", Item = held }
+elseif held:GetAmmoReserve() > 0 then
+return { Type = "Reload", Item = held }
+end
+end
+end
 local weapons = v115.Data.Ragebot.Weapons
 local onEmpty = weapons.OnEmpty
 local huge = math.huge
@@ -92176,6 +92192,10 @@ local function hitHideBuild(ctx)
 		local hp, foeHp = hum.Health, foeHum.Health
 		local mine, theirs = sides()
 		local ahead = mine - theirs
+		-- kairolab: a lead only matters when "Evade When Target Hacking" says so (option on, a flagged hacker alive,
+		-- our HP higher). In every other case attack as if tied or behind, whatever the HP is.
+		local hold = ctx.holdFire()
+		if not hold then ahead = math.min(ahead, 0) end
 		-- what the last frame did to both of us
 		if R.foeHp ~= nil and foeHp < R.foeHp then
 			local d = math.floor(R.foeHp - foeHp + 0.5)
@@ -92271,6 +92291,17 @@ local function hitHideBuild(ctx)
 		R.mv = melee and not R.stick and not R.fly
 		R.melee, M.Kind = melee, L.stick
 
+		if hold then
+			-- no attack at all (no finishing or fly visit either): top the magazine up and stay away
+			V, R.spot = nil, nil
+			if gun.ammo < gun.max and gun.reserve > 0 and (reloadItem ~= gun.id or now - reloadAt > (READY[gun.name] and math.max(4.5, READY[gun.name] + 1) or 1.5)) then
+				reloadAt, reloadItem = now, gun.id
+				sendReload(gun.id)
+			end
+			hide(root)
+			M.State = "ahead, hiding"
+			return
+		end
 		-- how good was this stance: HP dealt minus HP taken, nothing at all = slightly bad
 		local function score()
 			local key = V.opening and "O" .. V.stance or V.stance
@@ -92375,13 +92406,15 @@ local function hitHideBuild(ctx)
 				ready = now - reloadAt >= 0.6 and not (left > 0)
 			end
 		end
+		-- kairolab: the reload is over, so the next empty magazine may ask for one at once (not only after 4.5 s)
+		if reloadItem == gun.id and ready and gun.ammo > 0 then reloadItem = nil end
 		local start = OPEN - early
 		local inWindow = protectedFor ~= nil and early > 0 and rt >= protectedFor - early and rt < protectedFor + 0.1
 		if V == nil and not R.watch and now >= R.go and rt >= start and now >= ctx.delayUntil() and ready and (not protected or inWindow) then
 			R.opened = true
 			local finish = ahead >= FINISH_LEAD and foeHp <= FINISH and R.reachAt ~= nil and now - R.reachAt > 0.15 and now >= (R.finishAt or 0) and threat < hp
 			local need = ahead <= 0 or R.fly and not R.flyHurt
-			local low = need and (slow and 1 or gun.max * 0.45) or gun.max
+			local low = 1 -- kairolab: fire whatever is loaded, reload only when empty
 			if gun.ammo < low and gun.reserve > 0 then
 				if reloadItem ~= gun.id or now - reloadAt > (READY[gun.name] and math.max(4.5, READY[gun.name] + 1) or 1.5) then
 					reloadAt, reloadItem = now, gun.id
@@ -92492,6 +92525,27 @@ return tbl17.ragebotKeyOn == true and module ~= nil and module.Wanted() and not 
 end,
 delayUntil = function()
 return config.Data.Ragebot.StartDelay == true and tbl17.ragebotStartDelayUntil or 0
+end,
+holdFire = function()
+if config.Data.Ragebot.EvadeWhenHacking ~= true or K.EnemyTeamHpBelowMine == nil or K.IsTaggedHacker == nil then
+return false
+end
+local hold = false
+pcall(function()
+if not K.EnemyTeamHpBelowMine() then return end
+local players = game:GetService("Players")
+local me = players.LocalPlayer
+for _, player in players:GetPlayers() do
+local humanoid = player.Character ~= nil and player.Character:FindFirstChildOfClass("Humanoid") or nil
+if player ~= me and player:GetAttribute("EnvironmentID") == me:GetAttribute("EnvironmentID")
+and humanoid ~= nil and humanoid.Health > 0 and K.IsTaggedHacker(player)
+and (me:GetAttribute("TeamID") == nil or player:GetAttribute("TeamID") ~= me:GetAttribute("TeamID")) then
+hold = true
+break
+end
+end
+end)
+return hold
 end,
 rank = function(player)
 local order = config.Data.Ragebot.TargetOrder
