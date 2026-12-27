@@ -86336,10 +86336,12 @@ return { getAction = function(arg)
 if v115.Data.Ragebot.KnifeMode == "HitHide" then
 local held = arg.ItemBehaviors:GetEquippedItem()
 if held ~= nil then
-if held.__type == "Melee" then
-return { Type = "Attack", Item = held }
-elseif held.__type ~= "Gun" then
+if held.__type ~= "Gun" and held.__type ~= "Melee" then
 return nil
+elseif not fn37(fn36(held)) then
+-- switched off in Weapon Strategy: the normal pick below swaps to an enabled one, or does nothing
+elseif held.__type == "Melee" then
+return { Type = "Attack", Item = held }
 elseif held:GetAmmo() > 0 then
 return { Type = "Attack", Item = held }
 elseif held:GetAmmoReserve() > 0 then
@@ -92052,6 +92054,7 @@ local function hitHideBuild(ctx)
 			if item == nil then return nil end
 			local info, data = item.Info, item.Data
 			if info == nil or info.Type ~= "Gun" or type(data.Ammo) ~= "number" then return false end
+			if not ctx.allowed(item) then return false end -- kairolab: Weapon Strategy has this slot switched off
 			return { id = data.ObjectID, name = item.Name, ammo = data.Ammo, reserve = data.AmmoReserve or 1,
 				max = tonumber(info.MaxAmmo) or 1, cd = tonumber(info.ShootCooldown) or 0.1, item = item }
 		end)
@@ -92554,6 +92557,25 @@ return 0
 end
 local hacker = K.IsTaggedHacker ~= nil and K.IsTaggedHacker(player) == true
 return hacker == (order == "HackersFirst") and 0 or 1
+end,
+allowed = function(item)
+-- same slot rule as the KH weapon pick: place in the fighter's item list, else the item's class
+local slot = nil
+pcall(function()
+for key, other in tbl17.aS().FighterController.LocalFighter.Items do
+if other == item then
+slot = key == 1 and "Primary" or key == 2 and "Secondary" or key == 3 and "Melee" or nil
+break
+end
+end
+if slot == nil then
+slot = item.Info.Class
+end
+end)
+if slot ~= "Primary" and slot ~= "Secondary" and slot ~= "Melee" then
+slot = "Primary" -- a gun of unknown slot, as the KH pick treats it
+end
+return config.Data.Ragebot.Weapons.Enabled[slot] == true
 end,
 fighter = function()
 return tbl17.aS().FighterController.LocalFighter
