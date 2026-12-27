@@ -85195,52 +85195,37 @@ stand = CFrame.new(stand.Position, position)
 -- UE points the view at the aim point (3 studs behind the target part), not at the part itself
 aim = aim or targetPart.CFrame * CFrame.new(0, 0, 3)
 local readyAt = arg._ueReadyAt
--- UE: lead = leadTime(latency, 0.05), and leadTime is a copy of `math.max` (proto 1 pc1100-1101, held in
--- the register 237 captures for 4303). The 5th argument of 4303 is the Heartbeat dt: 4324 (heartbeat) calls
--- 4320 with its first argument, and 4320 forwards that as the 5th argument of the heavy handler.
--- So lead = math.max(dt, 0.05).
-local lead = math.max(dt or 0, 0.05) + ueS.KnifeLead()
+-- kairolab: arrive 0.05 s before the stab, then stay next to the target for 0.18 s after it (same
+-- offset from the head, so we follow it) before dropping back into the void.
+if now2 < (arg._ueStayUntil or -1) and targetPart == arg._ueStayTarget then
+ueS.SetStatus("backstabbing " .. targetName .. "...")
+return CFrame.new(position + arg._ueStayOffset, position), arg._ueViewAngles, nil
+end
 
 if now2 >= readyAt then
--- UE has no guard here: the stab goes out as soon as readyAt has passed, from whatever pose the
--- earlier pop-in frames left on the server (the lead makes sure there were some)
 local info = knife._info
 local cooldown = info ~= nil and info.HeavyAttackCooldown or 1.25
 arg._ueReadyAt = os.clock() + cooldown * ueS.KnifeCooldownFactor()
 ueS.SetStatus("backstabbing " .. targetName .. "...")
--- UE stab frame: 4303 sends the packet at pc188 and only drops the server CFrame into the void
--- afterwards, at pc199. kh runs the two in the opposite order: _ApplyPlan (kh.lua:64337) applies
--- the plan's CFrame, and only then does WeaponAction fire (kh.lua:64351). Returning ueVoid() here
--- therefore sent every heavy attack from 2.1e9 studs away, so no stab could ever land and the
--- stand geometry (KnifeBehind included) never mattered. Hold the stand pose for this one frame;
--- the void follows on the next frame, where readyAt has already been pushed forward. This is the
--- same shape as the gun path's PlanUE (kh.lua:62583), which fires from its stand CFrame.
+-- The server resolves back-vs-front from the replicated view: it has to come from the aim CFrame
+-- (behind the victim, facing their back), not from where the body stands.
+local rx, ry = aim:ToOrientation()
+arg._ueViewAngles = fn37(rx, ry)
+arg._ueStayUntil = now2 + 0.18
+arg._ueStayTarget = targetPart
+arg._ueStayOffset = stand.Position - position
 return stand, arg._ueViewAngles, function()
 ueSendHeavy(knife, targetPart, aim)
 end
 end
 
+local lead = math.max(dt or 0, 0.05) + ueS.KnifeLead()
 if now2 + lead >= readyAt then
--- The view must come from the AIM CFrame's own rotation, not from where the body happens to stand.
--- UE builds aim purely out of the victim (4303 pc89-95: targetPart.CFrame * CFrame.new(0,0,3), a pure
--- translation, so it carries the victim's rotation) and hands that CFrame straight to its look-at
--- setter at pc110-112. So UE's replicated view is always "behind the victim, facing their back"
--- regardless of where the random sphere put the body. Deriving it from stand.Position instead made
--- the view point at the victim from wherever we stood, which is a FRONT angle about half the time --
--- that is why Behind worked (there the stand really is behind) while Sphere did not, even though
--- Sphere is exactly UE's own geometry. The server resolves back-vs-front from the replicated view,
--- not from the attacker's position, which is also why the random sphere costs UE nothing.
+-- same view as the stab: behind the victim, facing their back
 local rx, ry = aim:ToOrientation()
 arg._ueViewAngles = fn37(rx, ry)
 ueS.SetStatus("backstabbing " .. targetName .. "...")
--- UE's pop-in jitter is a ROTATION, not a translation. 4303 pc100-107 builds it with captures[15],
--- which is a different capture from captures[7] (`CFrame.new`, used for all the geometry above).
--- captures[15] resolves to 237's upvalue 17, and the two other children of 237 that inherit it --
--- 4312 pc325 and 4323 pc17-21 -- call it as f(math.rad(90), 0, 0), i.e. CFrame.Angles; root pc683
--- took that register from CFrame['fromOrientation']. So UE perturbs the yaw by up to 0.1 rad and
--- leaves the position exact, where this used to shift the position up by up to 0.1 studs and leave
--- the rotation exact. Position noise is the harmful kind for a backstab range/arc check.
--- (Angles vs fromOrientation differ only in Euler order, which cannot matter with one non-zero angle.)
+-- UE's pop-in jitter is a yaw rotation only, the position stays exact
 return stand * CFrame.Angles(0, math.random() / 10, 0), arg._ueViewAngles, nil
 end
 
@@ -85384,7 +85369,9 @@ end
 
 index2._RecordBackstab = function(arg)
 local now2 = os.clock()
-arg._hitboxWindowUntil = now2 + 0.625
+-- kairolab: KH style stays on the target 0.18 s per stab (was 0.625); the other styles keep 0.625
+local isKH = K.RagebotStyle(v115.Data.Ragebot.KnifeMode) == "Original"
+arg._hitboxWindowUntil = now2 + (isKH and 0.18 or 0.625)
 arg._attackCooldown = now2 + 1.25
 end
 
@@ -85393,6 +85380,8 @@ arg._hitboxWindowUntil = -1
 arg._attackCooldown = -1
 arg._ueReadyAt = -1
 arg._ueNextSwing = 0
+arg._ueStayUntil = -1
+arg._ueStayTarget = nil
 arg._ueLocked = nil
 arg._ueViewAngles = nil
 arg._shootLock:Reset()
