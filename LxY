@@ -1426,8 +1426,16 @@ do
         if old.Parent ~= nil then pcall(old.Invoke, old, "unload") end
         pcall(function() old:Destroy() end)
     end
-    if #olds == 0 and type(oldEnv) == "table" and oldEnv ~= K and type(oldEnv.Unload) == "function" then
-        pcall(oldEnv.Unload)   -- a copy from before this guard existed
+    if #olds == 0 and type(oldEnv) == "table" and oldEnv ~= K then
+        -- its marker was not found, but the copy is in the shared table. It may still be loading (auto re-run and a
+        -- manual inject at the same moment): unloading it half-built left both copies running, so wait here too.
+        local t0 = os.clock()
+        while oldEnv.loading == true and os.clock() - t0 < 15 do task.wait(0.25) end
+        if type(oldEnv.Unload) == "function" then pcall(oldEnv.Unload) end
+        -- a newer copy took the shared slot while we waited: leave the server to it
+        local current = K
+        pcall(function() current = getgenv().KiciaRebuild end)
+        if type(current) == "table" and current ~= K then marker:SetAttribute("Superseded", true) end
     end
     -- a newer copy started while we waited: it unloads us, so stop here
     if marker:GetAttribute("Superseded") == true then
@@ -53133,7 +53141,16 @@ end
 arg:_Revert()
 end
 
-v103(arg2, "Data", setmetatable({}, {
+-- Another copy of this script may have its own proxy here. The reads below are raw, and a raw read of a proxy
+-- is always nil (the game then loses settings, keybinds and weapons), so go down to the real table first.
+local innerMeta = getmetatable(arg3)
+while type(innerMeta) == "table" and type(v102(innerMeta, "__lxyInner")) == "table" do
+arg3 = v102(innerMeta, "__lxyInner")
+innerMeta = getmetatable(arg3)
+end
+
+local proxy = setmetatable({}, {
+__lxyInner = arg3,
 __index = function(_, key)
 local spoofed = arg._spoofedDataByField[key]
 if type(spoofed) == "function" then return spoofed() end
@@ -53143,9 +53160,10 @@ end,
 __newindex = function(arg4, arg5, arg6)
 v103(arg3, arg5, arg6)
 end,
-}))
+})
+v103(arg2, "Data", proxy)
 
-arg._restore = { Current = arg2, Inner = arg3 }
+arg._restore = { Current = arg2, Inner = arg3, Proxy = proxy }
 K.RawPlayerData = arg3
 end
 
@@ -53155,7 +53173,10 @@ if restore == nil then
 return
 end
 arg._restore = nil
+-- only take our own proxy off: a newer copy may have put its own there
+if v102(restore.Current, "Data") == restore.Proxy then
 v103(restore.Current, "Data", restore.Inner)
+end
 K.RawPlayerData = nil
 end
 
