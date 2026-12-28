@@ -110476,6 +110476,7 @@ local function _log(m)
     end)
 end
 _log("loader started")
+local _boot = os.clock()
 -- Queue the next hop right away. Waiting for the game and the script to load takes a while, and a
 -- teleport inside that window would otherwise find nothing queued and end the chain. (The loader's
 -- own source is kept in a file by the script, because a queued chunk cannot read its own text.)
@@ -110504,13 +110505,15 @@ waitFor(function()
     local gui = _lp:FindFirstChild("PlayerGui")
     return controllers and controllers:FindFirstChild("FighterController") and gui and gui:FindFirstChild("MainGui")
 end, 45)
+local _ready = os.clock() - _boot
 local _cp = game:GetService("ContentProvider")
 local _quiet, _t0 = 0, tick()
-while _quiet < 6 and tick() - _t0 < 40 do
+while _quiet < 2 and tick() - _t0 < 5 do
     if _cp.RequestQueueSize == 0 then _quiet += 1 else _quiet = 0 end
     task.wait(0.25)
 end
-task.wait(2)
+task.wait(0.5)
+_log("game ready after " .. math.floor(_ready + 0.5) .. " s, waited " .. math.floor(os.clock() - _boot - _ready + 0.5) .. " s for content")
 if not isfile("LOAD_PERSISTENT") then return end
 local _file = %q
 local _url = %q
