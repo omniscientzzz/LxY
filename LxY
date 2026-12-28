@@ -110486,34 +110486,6 @@ do
     local _self = "kiciarebuild/rerun_loader.lua"
     if _q and isfile(_self) then pcall(function() _q(readfile(_self)) end) end
 end
-local function waitFor(cond, timeout)
-    local t0 = tick()
-    while not cond() and tick() - t0 < timeout do task.wait(0.25) end
-    return cond()
-end
-if not game:IsLoaded() then game.Loaded:Wait() end
-local _lp = game:GetService("Players").LocalPlayer
-if not _lp then repeat task.wait() _lp = game:GetService("Players").LocalPlayer until _lp end
-waitFor(function()
-    local c = _lp.Character
-    return c and c:FindFirstChildOfClass("Humanoid") and c:FindFirstChild("HumanoidRootPart")
-end, 60)
-waitFor(function() return game:GetService("ReplicatedStorage"):FindFirstChild("Remotes") end, 30)
-waitFor(function()
-    local scripts = _lp:FindFirstChild("PlayerScripts")
-    local controllers = scripts and scripts:FindFirstChild("Controllers")
-    local gui = _lp:FindFirstChild("PlayerGui")
-    return controllers and controllers:FindFirstChild("FighterController") and gui and gui:FindFirstChild("MainGui")
-end, 45)
-local _ready = os.clock() - _boot
-local _cp = game:GetService("ContentProvider")
-local _quiet, _t0 = 0, tick()
-while _quiet < 2 and tick() - _t0 < 5 do
-    if _cp.RequestQueueSize == 0 then _quiet += 1 else _quiet = 0 end
-    task.wait(0.25)
-end
-task.wait(0.5)
-_log("game ready after " .. math.floor(_ready + 0.5) .. " s, waited " .. math.floor(os.clock() - _boot - _ready + 0.5) .. " s for content")
 if not isfile("LOAD_PERSISTENT") then return end
 local _file = %q
 local _url = %q
@@ -110528,8 +110500,41 @@ _log("source: " .. (_file ~= "" and _file or string.match(_url, "^[^?]*")))
 local _h = 0
 for _i = 1, #_url do _h = (_h * 31 + string.byte(_url, _i)) %% 4294967296 end
 local _cache = "kiciarebuild/rerun_cache_" .. _h .. ".lua"
-local function _fetch()
-    local ok, res
+-- kairolab: a server switch downloaded the whole script again (20 s on 2026-12-28). GitHub is now asked first
+-- with a HEAD request (no body): while the ETag is unchanged, the saved copy runs at once. The download itself
+-- still goes through the same calls as before.
+local _tagFile = _cache .. ".etag" -- "<bytes of the saved copy>\n<ETag>"
+local function _check(token, useSaved)
+    local req = request or http_request or (syn and syn.request) or (fluxus and fluxus.request)
+    if not req then return nil, nil end
+    local headers = { ["User-Agent"] = "KiciaRerun" }
+    if token and token ~= "" then headers.Authorization = "token " .. token end
+    local saved = nil
+    if useSaved then
+        pcall(function()
+            local length, tag = string.match(readfile(_tagFile), "^(%%d+)\n(.+)$")
+            local copy = readfile(_cache)
+            if tonumber(length) == #copy then
+                saved = copy
+                headers["If-None-Match"] = tag
+            end
+        end)
+    end
+    local same, tag = nil, nil
+    pcall(function()
+        local resp = req({ Url = _url, Method = "HEAD", Headers = headers })
+        if resp.StatusCode == 304 then
+            same = saved
+        elseif resp.StatusCode == 200 then
+            for name, value in pairs(resp.Headers) do
+                if string.lower(name) == "etag" then tag = value end
+            end
+        end
+    end)
+    return same, tag
+end
+local function _fetch(full)
+    local ok, res, tag
     if _file ~= "" then
         ok, res = pcall(readfile, _file)
     elseif string.find(_url, "raw.githubusercontent.com", 1, true) then
@@ -110539,6 +110544,12 @@ local function _fetch()
         if (not _tok or _tok == "") and isfile("kiciarebuild/github_token.txt") then
             local okT, t = pcall(readfile, "kiciarebuild/github_token.txt")
             if okT and type(t) == "string" then _tok = string.gsub(t, "[\r\n\t ]", "") end
+        end
+        local same
+        same, tag = _check(_tok, not full)
+        if same then
+            _log("unchanged on GitHub, running the saved copy")
+            return same
         end
         local _req = request or http_request or (syn and syn.request) or (fluxus and fluxus.request)
         if _req and _tok and _tok ~= "" then
@@ -110557,11 +110568,39 @@ local function _fetch()
     end
     if ok and type(res) == "string" and res ~= "" then
         -- keep the last good copy, used below when the host cannot be reached
-        if _file == "" then pcall(writefile, _cache, res) end
+        if _file == "" then
+            pcall(delfile, _tagFile) -- never pair an old ETag with a new copy
+            if pcall(writefile, _cache, res) and tag then pcall(writefile, _tagFile, #res .. "\n" .. tag) end
+        end
         return res
     end
     return nil
 end
+-- kairolab: download while the game is still loading, so a slow line costs only what it takes beyond that
+local _pre, _preDone = nil, false
+task.spawn(function()
+    local ok, res = pcall(_fetch)
+    if ok then _pre = res end
+    _preDone = true
+    _log("source ready after " .. math.floor(os.clock() - _boot + 0.5) .. " s")
+end)
+-- only what the script needs is waited for; its own boot gate covers the character and the screen GUIs
+local function waitFor(cond, timeout)
+    local t0 = tick()
+    while not cond() and tick() - t0 < timeout do task.wait(0.25) end
+    return cond()
+end
+if not game:IsLoaded() then game.Loaded:Wait() end
+local _lp = game:GetService("Players").LocalPlayer
+if not _lp then repeat task.wait() _lp = game:GetService("Players").LocalPlayer until _lp end
+waitFor(function() return game:GetService("ReplicatedStorage"):FindFirstChild("Remotes") end, 30)
+waitFor(function()
+    local scripts = _lp:FindFirstChild("PlayerScripts")
+    local controllers = scripts and scripts:FindFirstChild("Controllers")
+    local gui = _lp:FindFirstChild("PlayerGui")
+    return controllers and controllers:FindFirstChild("FighterController") and gui and gui:FindFirstChild("MainGui")
+end, 45)
+_log("game ready after " .. math.floor(os.clock() - _boot + 0.5) .. " s")
 -- Up to 4 rounds. Each round: fetch (8 tries, growing waits), else the cached copy of the last good fetch;
 -- then run it and wait for the script to report in (it sets getgenv().KiciaRebuild right at its top). If it
 -- never does (request blocked, key check failed, compile error), the next round tries again. A script that
@@ -110576,8 +110615,14 @@ if _running() then _log("script already running, not starting a second copy") re
 local _before = _env.KiciaRebuild
 for _round = 1, 4 do
     local _src
+    if _round == 1 then
+        local t0 = tick()
+        while not _preDone and tick() - t0 < 120 do task.wait(0.1) end
+        _src = _pre
+    end
     for i = 1, 8 do
-        _src = _fetch()
+        if _src then break end
+        _src = _fetch(_round > 1) -- a saved copy that did not run is downloaded again
         if _src then break end
         task.wait(math.min(2 * i, 10))
     end
