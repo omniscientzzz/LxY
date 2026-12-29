@@ -110811,6 +110811,19 @@ pcall(function() _find("KiciaRerunClaim"):Destroy() end)
 
         task.spawn(function()
             local last = nil
+            -- kairolab: the toggle is stored in the config, so loading a config saved with it off (or a config without it)
+            -- during a match ended the chain: the marker was deleted and the next server started nothing. Only a click
+            -- on the toggle may turn it off, so a config load keeps the state it had.
+            pcall(function()
+                local reloaded = store.Reloaded:Connect(function()
+                    if last ~= true or rerunEnabled() then return end
+                    task.defer(function()
+                        pcall(store.Set, store, { "AutoExecuteScript", "Enabled" }, true)
+                        K.Log("rerun", "a loaded config had Re-run After Teleport off, kept on")
+                    end)
+                end)
+                K.onUnload(function() reloaded:Disconnect() end)
+            end)
             -- When the auto-load failed, the toggle only reads "off" because the saved config was not applied.
             -- The first sync must not treat that as the user turning it off (it deletes LOAD_PERSISTENT and
             -- silently cancels the re-run), so start from the current state; real changes still sync.
@@ -110824,6 +110837,7 @@ pcall(function() _find("KiciaRerunClaim"):Destroy() end)
             while not K.destroyed do
                 local now = rerunEnabled()
                 if now ~= last then
+                    if last ~= nil then K.Log("rerun", "Re-run After Teleport turned " .. (now and "on" or "off")) end
                     last = now
                     sync()
                 elseif now and os.clock() - lastCheck >= 5 then
@@ -117782,6 +117796,9 @@ else
           return ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.new(a[1], a[2], a[3])), ColorSequenceKeypoint.new(0.5, Color3.new(b[1], b[2], b[3])), ColorSequenceKeypoint.new(1, Color3.new(c[1], c[2], c[3])) })
         end
 
+        -- kairolab: the menu stores a multi-select as { name = true }, the defaults are plain lists: read both
+        local function has(list, name) return list[name] == true or table.find(list, name) ~= nil end
+
         local rayParams = RaycastParams.new()
         rayParams.FilterType = Enum.RaycastFilterType.Exclude
         rayParams.IgnoreWater = true
@@ -117805,8 +117822,8 @@ else
           local entity = f.Entity
           if not entity or entity._invincibility_visual then return true end
           local item = f.EquippedItem
-          if table.find(U.IgnoreIf, "katana deflecting") and item and item._deflect_hash and item._attack_cooldown and tick() < item._attack_cooldown then return true end
-          if table.find(U.IgnoreIf, "blocked by riot shield") then
+          if has(U.IgnoreIf, "katana deflecting") and item and item._deflect_hash and item._attack_cooldown and tick() < item._attack_cooldown then return true end
+          if has(U.IgnoreIf, "blocked by riot shield") then
             local equipped = item and item.Name == "Riot Shield"
             local carried = false
             for _, it in pairs(f.Items or {}) do if type(it) == "table" and it.Name == "Riot Shield" then carried = true break end end
@@ -117874,7 +117891,7 @@ else
         local function closestPart(ch, center)
           local best, bestDist = nil, math.huge
           for _, d in ipairs(ch:GetDescendants()) do
-            if d:IsA("MeshPart") and not HITBOXES[d.Name] and not table.find(U.Blacklist, d.Name) then
+            if d:IsA("MeshPart") and not HITBOXES[d.Name] and not has(U.Blacklist, d.Name) then
               local dist = (screen(d.Position) - center).Magnitude
               if dist < bestDist then best, bestDist = d, dist end
             end
@@ -117944,11 +117961,11 @@ else
           if show then
             local desired = center
             local used = false
-            if part and table.find(U.FovSettings, "position on target") then
+            if part and has(U.FovSettings, "position on target") then
               local sp, on = screen(part.Position)
               if on then desired, used = sp, true end
             end
-            if not used and table.find(U.FovSettings, "position on barrel") then
+            if not used and has(U.FovSettings, "position on barrel") then
               local f = fighterOf(lp)
               local vm = f and f.EquippedItem and f.EquippedItem.ViewModel
               if vm then
@@ -117977,11 +117994,15 @@ else
           local cameraAlpha = alphaFor(math.clamp(U.Smoothing, 0, 100) / 100 * 0.8, dt)
           local targetPos = part.Position
           if U.MatchAxis then
-            local proj = origin + camCF.LookVector * (targetPos - origin).Magnitude
-            local half = part.Size / 2
-            local a = (part.CFrame * CFrame.new(-half)).Position
-            local b = (part.CFrame * CFrame.new(half)).Position
-            targetPos = Vector3.new(math.clamp(proj.X, math.min(a.X, b.X), math.max(a.X, b.X)), math.clamp(proj.Y, math.min(a.Y, b.Y), math.max(a.Y, b.Y)), math.clamp(proj.Z, math.min(a.Z, b.Z), math.max(a.Z, b.Z)))
+            -- kairolab: UE clamps to a box between two opposite corners in world space, which is only the part while it is
+            -- not turned: on a turned enemy the point was often beside the part. Clamp in the part's own space instead.
+            -- 0.4 = the inner 80 % of the part, so the aim ends on it and not on the very edge.
+            local look, cf, half = camCF.LookVector, part.CFrame, part.Size * 0.4
+            for _ = 1, 12 do
+              local onRay = origin + look * math.max((targetPos - origin):Dot(look), 0)
+              local p = cf:PointToObjectSpace(onRay)
+              targetPos = cf:PointToWorldSpace(Vector3.new(math.clamp(p.X, -half.X, half.X), math.clamp(p.Y, -half.Y, half.Y), math.clamp(p.Z, -half.Z, half.Z)))
+            end
           end
           local aimPoint = targetPos
           if U.DelayPos then
