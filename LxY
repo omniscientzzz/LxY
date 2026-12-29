@@ -80514,7 +80514,7 @@ local FILE="kiciarebuild/ueaim.json"
 local PARTS={"Head","HumanoidRootPart","UpperTorso","LowerTorso","LeftFoot","LeftLowerLeg","LeftUpperLeg","RightFoot","RightLowerLeg","RightUpperLeg","LeftHand","LeftLowerArm","LeftUpperArm","RightHand","RightLowerArm","RightUpperArm"}
 -- UE defaults, read from UE_undefined.lua
 local U={Enabled=false,Key="Enum.UserInputType.MouseButton2",Mode="Hold",
-ClosestPart=false,MatchAxis=false,DelayPos=false,SmoothX=100,SmoothY=100,SmoothJump=100,Smoothing=100,
+ClosestPart=false,MatchAxis=false,Follow=100,DelayPos=false,SmoothX=100,SmoothY=100,SmoothJump=100,Smoothing=100,
 ShowFov=false,Radius=100,Color1={1,1,1},Color2={1,1,1},Color3={1,1,1},
 Outline=false,OutColor1={0,0,0},OutColor2={0,0,0},OutColor3={0,0,0},
 Fill=false,FillColor1={0,0,0},FillColor2={0,0,0},FillColor3={0,0,0},
@@ -80557,7 +80557,8 @@ kb:Connect(kb.ValueChanged,function(v) set("Key",tostring(v.Key)) set("Mode",v.M
 pcall(function() kb:SetFeatureEnabled(U.Enabled) end)
 en:Connect(en.ValueChanged,function(v) kb:SetFeatureEnabled(v) end)
 toggle(A,"Closest part","ClosestPart")
-toggle(A,"Closest position","MatchAxis")
+local cp=toggle(A,"Closest position","MatchAxis")
+slider(A:AddGroup({Source=cp}),"Follow target","Follow",0,100,5,"%","how much the aim moves along with the enemy; Smoothing then only sets how fast it closes in. 0 = off")
 local dp=toggle(A,"Delay position","DelayPos")
 local dg=A:AddGroup({Source=dp})
 slider(dg,"X smooth","SmoothX",1,100,1,"%")
@@ -117925,6 +117926,7 @@ else
 
         local camCtl = nil
         local hadTarget, forgetDeadline, reactionDeadline, aimCache = false, 0, 0, nil
+        local track = nil -- Closest position: where the enemy was last frame, seen from the camera
         local fovPos = nil
 
         local function alphaFor(tau, dt) if tau > 0.0001 then return 1 - math.exp(-dt / tau) end return 1 end
@@ -117987,17 +117989,31 @@ else
           end
 
           -- aim (same maths as UE's aimbot_heartbeat_update)
-          if not keyActive() or not sel or not part then aimCache = nil return end
+          if not keyActive() or not sel or not part then aimCache, track = nil, nil return end
           local dt = deltaTime
           if type(dt) ~= "number" or dt ~= dt or dt < 0.001 then dt = 0.001 end
           if dt > 0.25 then dt = 0.25 end
           local cameraAlpha = alphaFor(math.clamp(U.Smoothing, 0, 100) / 100 * 0.8, dt)
           local targetPos = part.Position
+          -- kairolab: Smoothing alone always trails a moving enemy (by speed x smoothing time), so it was either glued on
+          -- or floating behind. Closest position first turns the view along with the enemy's movement relative to the
+          -- camera, and Smoothing only closes the distance that is left.
+          local aimCF = camCF
           if U.MatchAxis then
+            local root = sel.ch:FindFirstChild("HumanoidRootPart") or part
+            local rel = root.Position - origin
+            if track and track.root == root and (rel - track.rel).Magnitude < 8 then -- further in one frame = a teleport
+              track.vel = track.vel:Lerp((rel - track.rel) / dt, alphaFor(0.03, dt))
+              aimCF = CFrame.lookAt(origin, origin + camCF.LookVector * rel.Magnitude + track.vel * dt * (U.Follow / 100))
+              if aimCF ~= aimCF then aimCF = camCF end
+            else
+              track = { root = root, vel = Vector3.zero }
+            end
+            track.rel = rel
             -- kairolab: UE clamps to a box between two opposite corners in world space, which is only the part while it is
             -- not turned: on a turned enemy the point was often beside the part. Clamp in the part's own space instead.
-            -- 0.4 = the inner 80 % of the part, so the aim ends on it and not on the very edge.
-            local look, cf, half = camCF.LookVector, part.CFrame, part.Size * 0.4
+            -- 0.3 = the inner 60 % of the part, so the aim stays on it when the enemy changes direction.
+            local look, cf, half = aimCF.LookVector, part.CFrame, part.Size * 0.3
             for _ = 1, 12 do
               local onRay = origin + look * math.max((targetPos - origin):Dot(look), 0)
               local p = cf:PointToObjectSpace(onRay)
@@ -118011,14 +118027,14 @@ else
             local airborne = st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.Jumping or hum.FloorMaterial == Enum.Material.Air
             local hAlpha = alphaFor(U.SmoothX / 100 * 0.45, dt)
             local vAlpha = alphaFor((airborne and U.SmoothJump or U.SmoothY) / 100 * 0.45, dt)
-            local projected = origin + camCF.LookVector * (origin - targetPos).Magnitude
+            local projected = origin + aimCF.LookVector * (origin - targetPos).Magnitude
             if not aimCache or aimCache.ch ~= sel.ch then aimCache = { ch = sel.ch, point = projected } end
             if (projected - targetPos).Magnitude < (aimCache.point - targetPos).Magnitude then aimCache.point = projected end
             local c = aimCache.point
             aimPoint = Vector3.new(c.X + (targetPos.X - c.X) * hAlpha, c.Y + (targetPos.Y - c.Y) * vAlpha, c.Z + (targetPos.Z - c.Z) * hAlpha)
             aimCache.point = aimPoint
           end
-          local aimed = camCF:Lerp(CFrame.lookAt(origin, aimPoint), cameraAlpha)
+          local aimed = aimCF:Lerp(CFrame.lookAt(origin, aimPoint), cameraAlpha)
           if aimed ~= aimed then return end
           camCtl:SetRotation(Vector2.new(aimed:ToOrientation()))
           pcall(function()
