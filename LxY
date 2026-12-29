@@ -15832,9 +15832,13 @@ do
             if ok and type(a) == "boolean" then return a end
             return true -- cannot tell: behave as if watched, never starve a client by mistake
         end
+        -- kairolab: not while the script is still loading (it would load at the low-load fps), and not from the moment a
+        -- server switch starts: the cap outlives the switch, so the next server loaded at 5 fps
+        local leavingAt = nil
         local function want()
             local m = K.PerfMode
-            if m == "off" then return "normal" end
+            if m == "off" or K.loading then return "normal" end
+            if leavingAt ~= nil and os.clock() - leavingAt < 60 then return "normal" end
             if m == "always" or not active() then return "low" end
             return "normal"
         end
@@ -15878,6 +15882,14 @@ do
                 dropCapNote()
             end
         end
+        hook(player.OnTeleport, function(st)
+            leavingAt = st ~= Enum.TeleportState.Failed and os.clock() or nil
+            setState(want())
+        end)
+        -- back in the window: lift the cap at once instead of at the next check, up to 1 s later
+        hook(game:GetService("UserInputService").WindowFocused, function()
+            if K.PerfMode ~= "always" then setState("normal") end
+        end)
         task.spawn(function()
             while not K.destroyed do
                 setState(want())
@@ -110477,6 +110489,18 @@ local function _log(m)
 end
 _log("loader started")
 local _boot = os.clock()
+-- kairolab: a switch made while the window was inactive brings the low-load fps cap along (it can be as low as 5), and
+-- the whole server then loads at that rate. Put the real cap back first; the script keeps its own note.
+pcall(function()
+    local note = string.gsub("LOAD_PERSISTENT", "LOAD_PERSISTENT$", "perf_cap_restore.txt")
+    if not isfile(note) then return end
+    local real, low = string.match(readfile(note), "^(%%d+) (%%d+)")
+    real, low = tonumber(real), tonumber(low)
+    if real and low and math.abs(getfpscap() - low) < 1 then
+        setfpscap(real)
+        _log("fps cap put back from " .. low .. " to " .. real)
+    end
+end)
 -- Queue the next hop right away. Waiting for the game and the script to load takes a while, and a
 -- teleport inside that window would otherwise find nothing queued and end the chain. (The loader's
 -- own source is kept in a file by the script, because a queued chunk cannot read its own text.)
@@ -110577,12 +110601,18 @@ local function _fetch(full)
     return nil
 end
 -- kairolab: download while the game is still loading, so a slow line costs only what it takes beyond that
-local _pre, _preDone = nil, false
+-- (and compile it there too: compiling 8 MB blocks a frame, which is not noticed on the loading screen)
+local _pre, _preFn, _preDone = nil, nil, false
 task.spawn(function()
     local ok, res = pcall(_fetch)
-    if ok then _pre = res end
+    local t0 = os.clock()
+    if ok and res then
+        _pre = res
+        pcall(function() _preFn = loadstring(res) end)
+    end
+    _log("source ready after " .. math.floor(os.clock() - _boot + 0.5) .. " s, compiled in "
+        .. math.floor((os.clock() - t0) * 1000 + 0.5) .. " ms")
     _preDone = true
-    _log("source ready after " .. math.floor(os.clock() - _boot + 0.5) .. " s")
 end)
 -- only what the script needs is waited for; its own boot gate covers the character and the screen GUIs
 local function waitFor(cond, timeout)
@@ -110601,6 +110631,32 @@ waitFor(function()
     return controllers and controllers:FindFirstChild("FighterController") and gui and gui:FindFirstChild("MainGui")
 end, 45)
 _log("game ready after " .. math.floor(os.clock() - _boot + 0.5) .. " s")
+-- kairolab: started right here, the script required the game's modules before the game had, and both set up at once:
+-- 2-4 freezes of 1-2.7 s per server on 2026-12-29/30. So let the game require its FighterController first and wait for
+-- 30 smooth frames in a row, 10 s at most.
+do
+    local function loaded()
+        local ok, found = pcall(function()
+            local list = getloadedmodules()
+            for _, m in ipairs(list) do
+                if m.Name == "FighterController" then return true end
+            end
+            return #list == 0
+        end)
+        return not ok or found -- the executor cannot tell: go by the frames alone
+    end
+    local t0, smooth, settled = os.clock(), 0, false
+    while os.clock() - t0 < 10 do
+        local dt = game:GetService("RunService").Heartbeat:Wait()
+        smooth = dt < 0.1 and smooth + 1 or 0
+        if smooth >= 30 then
+            if loaded() then settled = true break end
+            smooth = 0
+        end
+    end
+    _log((settled and "game settled after " or "game still busy, going on after ")
+        .. math.floor((os.clock() - t0) * 10 + 0.5) / 10 .. " s more")
+end
 -- Up to 4 rounds. Each round: fetch (8 tries, growing waits), else the cached copy of the last good fetch;
 -- then run it and wait for the script to report in (it sets getgenv().KiciaRebuild right at its top). If it
 -- never does (request blocked, key check failed, compile error), the next round tries again. A script that
@@ -110632,7 +110688,7 @@ for _round = 1, 4 do
     end
     if _running() then _log("script started elsewhere, stopping") return end
     if _src then
-        local fn = loadstring(_src)
+        local fn = _src == _pre and _preFn or loadstring(_src)
         if fn then
             _log("round " .. _round .. ": running the script")
             task.spawn(fn)
