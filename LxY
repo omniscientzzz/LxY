@@ -71695,26 +71695,115 @@ v117(arg, "Anchored", originalAnchored)
 end
 end
 
+-- Target heads: KH, ROKE and Careful each take an enemy's head hitbox off its weld and park it far away while they
+-- attack. Where a head belongs is noted once, while it is still in place inside the map, and every head nobody holds
+-- is checked against that. Two ways it used to end up somewhere else while the enemy just stood there: taken or put
+-- back while the enemy was in the void (at 1e9 studs a position is only good to about 100 studs), and one style
+-- taking a head another one still held.
+local headHomes = setmetatable({}, { __mode = "k" })
+local heldHeads = setmetatable({}, { __mode = "k" })
+local headOwners = {}
+-- how far off counts as wrong: 1 stud, plus what the number format itself loses that far out
+local function headSlack(position)
+return 1 + position.Magnitude * 3e-7
+end
+
+function K.NoteHead(part)
+if headHomes[part] ~= nil or heldHeads[part] then
+return
+end
+local weld = v115(part, "WeldConstraint")
+local part1 = weld ~= nil and weld.Part1 or nil
+if part1 == nil or part.Anchored or part1.Position.Magnitude > 1e5 then
+return
+end
+local offset = part1.CFrame:ToObjectSpace(part.CFrame)
+if offset.Position.Magnitude <= 8 then
+headHomes[part] = { Weld = weld, Part1 = part1, Offset = offset }
+end
+end
+
+function K.HoldHead(part, held)
+heldHeads[part] = held and true or nil
+end
+
+-- where the head belongs right now (nil = never seen in place)
+function K.HeadPlace(part)
+local home = headHomes[part]
+if home == nil or home.Part1.Parent == nil or home.Weld.Parent == nil then
+return nil
+end
+return home.Part1.CFrame * home.Offset, home
+end
+
+function K.FixHead(part)
+if heldHeads[part] then
+return
+end
+local place, home = K.HeadPlace(part)
+if place == nil then
+return
+end
+if home.Weld.Part1 == home.Part1 and not part.Anchored
+and (part.Position - place.Position).Magnitude <= headSlack(place.Position) then
+return
+end
+-- off the weld first: moving a welded part by its CFrame takes the whole character along
+v117(home.Weld, "Part1", nil)
+v117(part, "CFrame", place)
+v117(home.Weld, "Part1", home.Part1)
+v117(part, "Anchored", false)
+end
+
+-- is the head where the body is? (normally 0 - 2 studs from the root part)
+function K.HeadInPlace(aliveState, part)
+part = part or aliveState.HitboxHead
+local rootPart = aliveState.RootPart
+if part == nil or rootPart == nil then
+return false
+end
+K.FixHead(part)
+return (part.Position - rootPart.Position).Magnitude <= 7 + headSlack(rootPart.Position)
+end
+
+function K.OwnHeads(name, release)
+headOwners[name] = release
+end
+
+-- whoever is about to take a head: everybody else puts theirs back first
+function K.TakeHeads(name)
+for owner, release in headOwners do
+if owner ~= name then
+pcall(release)
+end
+end
+end
+
 local index2 = {}
 index2.__index = index2
 
 index2.new = function()
 local tbl18 = { _glueInfoByTargetPart = {}, _targetPartBySourcePart = {}, _repRefs = setmetatable({}, { __mode = "k" }) }
 setmetatable(tbl18, index2)
+K.OwnHeads("KH", function()
+tbl18:ReleaseAll()
+end)
 return tbl18
 end
 
 index2.Acquire = function(arg, arg2, arg3)
+if arg._targetPartBySourcePart[arg2] ~= arg3 then
+-- also drops a head still held for our last body (after a respawn it was never put back)
+arg:ReleaseAll()
+K.TakeHeads("KH")
+K.FixHead(arg3)
+end
 local v118 = arg._glueInfoByTargetPart[arg3]
 local reference = v118 and v118.Reference or InstanceHandle.new(arg3)
 fn36(arg2, reference)
 local v119 = arg._targetPartBySourcePart[arg2]
 
 if v119 ~= arg3 then
-if v119 ~= nil then
-arg:_ReleaseGlue(v119)
-end
-
 arg:_SetupGlue(arg3, reference)
 arg._targetPartBySourcePart[arg2] = arg3
 end
@@ -71740,13 +71829,15 @@ end
 pcall(fn36, sourcePart, ref)
 end
 
-index2.Free = function(arg, arg2)
-local v118 = arg._targetPartBySourcePart[arg2]
-if v118 == nil then
-return
+index2.Free = function(arg)
+arg:ReleaseAll()
 end
-arg._targetPartBySourcePart[arg2] = nil
-arg:_ReleaseGlue(v118)
+
+index2.ReleaseAll = function(arg)
+for sourcePart, targetPart in arg._targetPartBySourcePart, nil, nil do
+arg._targetPartBySourcePart[sourcePart] = nil
+arg:_ReleaseGlue(targetPart)
+end
 end
 
 index2._SetupGlue = function(arg, arg2, arg3)
@@ -71786,6 +71877,7 @@ v121 = v124
 v122 = part1
 end
 
+K.HoldHead(arg2, true)
 arg._glueInfoByTargetPart[arg2] = {
 RefCount = 1,
 Reference = arg3,
@@ -71806,8 +71898,10 @@ v118.RefCount = v118.RefCount - 1
 if v118.RefCount > 0 then
 return
 end
-fn37(arg2, v118)
 arg._glueInfoByTargetPart[arg2] = nil
+K.HoldHead(arg2, false)
+fn37(arg2, v118)
+K.FixHead(arg2)
 end
 
 index2.FindAnchor = function(arg, arg2)
@@ -71816,7 +71910,9 @@ end
 
 index2.Destroy = function(arg)
 for k, v118 in arg._glueInfoByTargetPart, nil, nil do
+K.HoldHead(k, false)
 fn37(k, v118)
+K.FixHead(k)
 end
 
 table.clear(arg._glueInfoByTargetPart)
@@ -80711,7 +80807,7 @@ return ie.c
 end
 end
 do -- ih
-local function fn35() tbl17 .aE();local cfgd= tbl17 .bG();local I= tbl17 .h6();local function l(W)I(W,"Enable Ragebot",{"Always","Toggle","Hold"},{"Ragebot"},true);local style=W:AddDropdown({Label="Ragebot Style",Tooltip="ROKE: beats other ragebots by HP. Hits first in the opening, then hides far away as soon as your team is ahead on HP and only comes back when it is not. It plays in a match with a loaded gun in your hand; with anything else kh plays. Tested with the Assault Rifle in 1v1. KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it.",Options={"Original","UE","k8x","k8xPlus","Careful","Mantis","gugugaga","FWUE","HitHide"},Labels={HitHide="ROKE",Original="KH",UE="UE",k8x="k8x",k8xPlus="k8x+",Careful="Careful",Mantis="Mantis",gugugaga="gugugaga",FWUE="FW UE trash kh"},Config={"Ragebot","KnifeMode"}});W:AddToggle({Label="Round Start Delay",Tooltip="At the start of a round, hide in the void for a random 1-6 s first, then start attacking. Applies to every Ragebot Style.",Config={"Ragebot","StartDelay"}});W:AddDropdown({Label="Target Order",Tooltip="Hackers first: shoot players the Hacker Detector flagged before everyone else. Legit first: shoot unflagged players first; flagged hackers only once no legit target is left. Off: normal priority.",Options={"Off","HackersFirst","LegitFirst"},Labels={HackersFirst="Hackers first",LegitFirst="Legit first"},Config={"Ragebot","TargetOrder"}});do local plrs=(cloneref or function(x)return x;end)(game:GetService("Players"));local function isEnemyPlayer(p)local lp=plrs.LocalPlayer;if not lp or p==lp then return false;end;local myEnv=lp:GetAttribute("EnvironmentID");if myEnv~=nil and p:GetAttribute("EnvironmentID")~=myEnv then return false;end;local myId,theirId=lp:GetAttribute("TeamID"),p:GetAttribute("TeamID");if myId~=nil and theirId~=nil then return myId~=theirId;end;local lt,pt=lp.Team,p.Team;return not(lt and pt and lt==pt);end;local function getPlayerOpts()local opts={"All"};local names={};for _,p in ipairs(plrs:GetPlayers())do if isEnemyPlayer(p)then table.insert(names,p.Name);end;end;table.sort(names);for _,n in ipairs(names)do table.insert(opts,n);end;return opts;end;local tpDrop=W:AddDropdown({Label="Target Player",Tooltip="Focus a specific enemy player by name across all Ragebot styles (falls back to normal targeting if they are dead or not an enemy).",Options=getPlayerOpts(),Labels={All="All (Auto)"},Search=true,Config={"Ragebot","TargetPlayer"}});local function refreshPlayers()local opts=getPlayerOpts();tpDrop:SetOptions(opts);if tpDrop.Value~="All"and not table.find(opts,tpDrop.Value)then tpDrop:Set("All",true);end;end;local function watchPlayer(p)tpDrop:Connect(p:GetAttributeChangedSignal("TeamID"),refreshPlayers);tpDrop:Connect(p:GetAttributeChangedSignal("EnvironmentID"),refreshPlayers);tpDrop:Connect(p:GetPropertyChangedSignal("Team"),refreshPlayers);end;for _,p in ipairs(plrs:GetPlayers())do watchPlayer(p);end;tpDrop:Connect(plrs.PlayerAdded,function(p)watchPlayer(p);refreshPlayers();end);tpDrop:Connect(plrs.PlayerRemoving,function()task.defer(refreshPlayers);end);end;local evadeRow=W:AddToggle({Label="Evade When Target Hacking",Tooltip="Hold fire completely while a flagged enemy hacker is alive AND your team's total HP (you included) is above the enemy team's total HP: no target is picked (only evasion runs), so the round can run out on HP. Attacks again once your team drops to their total or the hacker is gone.",Config={"Ragebot","EvadeWhenHacking"}});W:AddButton({Label="Clear Hacker Tags",OnClick=function()local d=K.HackerDetector;local ok,n=pcall(function()return d and d:ClearTags() or nil;end);local text=(not ok or n==nil) and "Hacker detector is not ready" or string.format("Cleared %d hacker tag(s)",n);pcall(function()tbl17.aB().get():Notify(text);end);end});return style,evadeRow;end;local function kf(W)W:AddToggle({Label="Detect Knife",Config={"Ragebot","DetectKnife"}});W:AddToggle({Label="Counter gugugaga",Tooltip="In KH mode, detect high-altitude gugugaga/flying melee users (Y >= 500,000), ignore Detect Knife evasion against them, and lock on with gun fire.",Config={"Ragebot","CounterGugugaga"}});W:AddSlider({Label="Stability",Min=0,Max=1.5,Step=0.001,Config={"Ragebot","Stability"}});W:AddSlider({Label="Shoot Frames",Min=1,Max=5,Config={"Ragebot","ShootFrames"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function cf(W)W:AddToggle({Label="Evade Between Shots",Tooltip="Slow weapons (shotgun, sniper, knife): evade in the gaps instead of standing on the target",Config={"Ragebot","Careful","EvadeBetweenShots"}});W:AddToggle({Label="Attack After Enemy",Tooltip="Only attack an enemy right after it fired or swung, or while its weapon cools down or reloads: go to it, shoot as much as fits and go back to the void just before its weapon can fire again. Weapons with a cooldown under the attack prep (rifles, SMGs, pistols) are only answered on the last shot of the magazine.",Config={"Ragebot","Careful","RetaliateOnly"}});W:AddToggle({Label="Idle Attack",Tooltip="An enemy that has not fired for the Idle Time is attacked normally. When it fires, Attack After Enemy / Hit And Run take over again.",Config={"Ragebot","Careful","IdleAttack"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function uf(W)W:AddToggle({Label="Never Void",Tooltip="Never hide in the void (UE style): no hide phase, and none while reloading, swapping, without a target or between knife stabs. You stay where you are.",Config={"Ragebot","UE","NoVoid"}});W:AddToggle({Label="Backstab Cooldown 0.8",Tooltip="On: the time between two backstabs is HeavyAttackCooldown x 0.8. Off: UE's own x 0.75.",Config={"Ragebot","UE","KnifeCooldown08"}});W:AddSlider({Label="Stay After Stab",Tooltip="how long the backstab stays next to the target after the stab. Too short and the server drops the hit. 0 = leave at once, like the original UE.",Min=0,Max=0.5,Step=0.01,Suffix="s",Config={"Ragebot","UE","KnifeHold"}});W:AddToggle({Label="Void Spam",Tooltip="Hide in the void between attack bursts (UE void spam). Used by the gun and the light attack, not by the backstab.",Config={"Ragebot","UE","VoidSpam"}});W:AddSlider({Label="Void Spam Attack",Tooltip="the amount of time attacking before hiding again (UE adds 0.1 s on top)",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","AttackTime"}});W:AddSlider({Label="Void Spam Hide",Tooltip="how long it stays in void for",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","HideTime"}});W:AddSlider({Label="Shoot Attempts",Tooltip="how many times it will try to fire your weapon (UE: ragebot_shoot_attempts)",Min=1,Max=2,Step=1,Config={"Ragebot","UE","ShootAttempts"}});W:AddDropdown({Label="Knife Attack",Tooltip="Heavy Backstab = UE attack mode knife. Light Attack = UE attack mode melee (fast light attacks with the knife).",Options={"Heavy","Light"},Labels={Heavy="Heavy Backstab",Light="Light Attack"},Config={"Ragebot","UE","KnifeAttack"}});end;local function I(W)local N={"Primary","Secondary","Melee"};for P,P in N,nil,nil do W:AddToggle({Label=string.format("%s Enabled",tostring(P)),Config={"Ragebot","Weapons","Enabled",P}});end;W:AddOrderedList({Label="Weapon Priority",Items=N,Default=N,Config={"Ragebot","Weapons","Priority"}});W:AddDropdown({Label="On Empty",Options={"Reload","Swap","SwapOrReload"},Labels={SwapOrReload="Swap or Reload"},Config={"Ragebot","Weapons","OnEmpty"}});end;local function W(N,P)local a=N:AddGroup({Source=P,Option="ProjectileBreaker"});a:AddRangeSlider({Label="Forward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForward"}});a:AddSlider({Label="Forward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForwardFrequency"}});a:AddRangeSlider({Label="Upward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUp"}});a:AddSlider({Label="Upward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUpFrequency"}});a:AddSlider({Label="Reposition Interval (s)",Min=0.05,Max=2,Step=0.01,Config={"Ragebot","Evasion","ProjectileBreaker","RepositionInterval"}});a:AddToggle({Label="Fallback Character Origin",Config={"Ragebot","Evasion","ProjectileBreaker","FallbackAnchorFromCharacter"}});a:AddSlider({Label="Fallback Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackBaseRadius"}});a:AddSlider({Label="Fallback Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackRadiusRandomFactor"}});end;local function N(P)local a=P:AddDropdown({Label="Evasion Mode",Options={"Off","Random","Translocate","ProjectileBreaker"},Labels={ProjectileBreaker="Projectile Breaker"},Config={"Ragebot","Evasion","Mode"}});local e=P:AddGroup({Source=a,Option="Random"});e:AddToggle({Label="Character Origin",Config={"Ragebot","Evasion","Random","AnchorFromCharacter"}});e:AddSlider({Label="Base Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","Random","BaseRadius"}});e:AddSlider({Label="Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","Random","RadiusRandomFactor"}});P:AddGroup({Source=a,Option="Translocate"}):AddSlider({Label="Offset",Min=-5,Max=5,Step=0.1,Config={"Ragebot","Evasion","Translocate","Offset"}});W(P,a);end;local function H(P)P:AddToggle({Label="Target HUD",Config={"Ragebot","TargetHud","Enabled"}});P:AddToggle({Label="Always Show",Tooltip="Keep the card up: without a ragebot target it shows the nearest enemy.",Config={"Ragebot","TargetHud","AlwaysShow"}});P:AddSlider({Label="Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","Scale"}});P:AddSlider({Label="Item Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","ItemScale"}});P:AddSlider({Label="Offset X (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosX"}});P:AddSlider({Label="Offset Y (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosY"}});end;local function k8xpf(W)W:AddSlider({Label="Attack Height",Tooltip="Height relative to enemy RootPart (default -5 = 5 studs below). Ignored when Avoid OOB is enabled.",Min=-60,Max=60,Step=0.5,Config={"Ragebot","K8xPlusHeight"}});end;local function oobf(W)W:AddToggle({Label="Avoid OOB",Tooltip="Automatically choose attack height and front/back to avoid touching OutOfBoundsParts (overrides Attack Height). Works on all styles except FW UE.",Config={"Ragebot","AvoidOOB"}});end;local function camvf(W)W:AddDropdown({Label="Camera Mode",Tooltip="Off: stay at original position. Godmode: follow in front of locked target with free mouse look. Freecam: follow your character TP position.",Options={"Off","Godmode","Freecam"},Labels={Off="Off",Godmode="Godmode",Freecam="Freecam"},Config={"Ragebot","CameraViewMode"}});end;return function(W)local style,evadeRow=l(W:AddSection({Title="Activation",Side="left"}));local khSection=W:AddSection({Title="KH Settings",Side="left"});kf(khSection);local carefulSection=W:AddSection({Title="Careful Settings",Side="left"});cf(carefulSection);local k8xPlusSection=W:AddSection({Title="k8x+ Settings",Side="left"});k8xpf(k8xPlusSection);local oobSection=W:AddSection({Title="OOB Avoidance",Side="right"});oobf(oobSection);local camViewSection=W:AddSection({Title="Camera Mode",Side="right"});camvf(camViewSection);local ueSection=W:AddSection({Title="UE Settings",Side="left"});uf(ueSection);local weaponSection=W:AddSection({Title="Weapon Strategy",Side="left"});I(weaponSection);local evasionSection=W:AddSection({Title="Evasion",Side="right"});N(evasionSection);local hudSection=W:AddSection({Title="Target HUD",Side="right"});H(hudSection);local fwSection=W:AddSection({Title="FW UE Settings",Side="left"});fwSection:AddToggle({Label="FW Weapon Check",Tooltip="Hide only while the weapon window is open. Slow weapons: the shot / swing cooldown must have at least 0.6 s left. Fast weapons (cooldown up to 0.3 s): the magazine must be nearly empty. Nobody may be reloading, and an enemy starting to reload sends you back to the void. No time limit on the wait.",Config={"Ragebot","FWWeaponCheck"}});local function applyStyle()local picked=style.Value;local isUE=picked=="UE";local isK8xPlus=picked=="k8xPlus";local isK8x=picked=="k8x" or isK8xPlus;local isCareful=picked=="Careful";local isMantis=picked=="Mantis";local isGugu=picked=="gugugaga";local isEmpty=picked=="FWUE";local isRoke=picked=="HitHide";pcall(function()evadeRow:SetVisible(not isRoke);end);if not isGugu and type(K.GugugagaForceLand)=="function"then pcall(K.GugugagaForceLand);end;khSection:SetVisible(not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);evasionSection:SetVisible(not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);ueSection:SetVisible(isUE);carefulSection:SetVisible(isCareful);weaponSection:SetVisible(not isEmpty and not isK8x and not isMantis and not isGugu);hudSection:SetVisible(not isEmpty and not isMantis);fwSection:SetVisible(picked=="FWUE");k8xPlusSection:SetVisible(isK8xPlus);oobSection:SetVisible(not isEmpty and not isMantis and not isGugu);end;applyStyle();pcall(function()style.ValueChanged:Connect(applyStyle);end);end;end
+local function fn35() tbl17 .aE();local cfgd= tbl17 .bG();local I= tbl17 .h6();local function l(W)I(W,"Enable Ragebot",{"Always","Toggle","Hold"},{"Ragebot"},true);local style=W:AddDropdown({Label="Ragebot Style",Tooltip="ROKE: beats other ragebots by HP. Hits first in the opening, then hides far away as soon as your team is ahead on HP and only comes back when it is not. It plays in a match with a loaded gun in your hand; with anything else kh plays. Tested with the Assault Rifle in 1v1. KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it.",Options={"Original","UE","k8x","k8xPlus","Careful","Mantis","gugugaga","FWUE","HitHide"},Labels={HitHide="ROKE",Original="KH",UE="UE",k8x="k8x",k8xPlus="k8x+",Careful="Careful",Mantis="Mantis",gugugaga="gugugaga",FWUE="FW UE trash kh"},Config={"Ragebot","KnifeMode"}});W:AddToggle({Label="Round Start Delay",Tooltip="At the start of a round, hide in the void for a random 1-6 s first, then start attacking. Applies to every Ragebot Style.",Config={"Ragebot","StartDelay"}});W:AddDropdown({Label="Target Order",Tooltip="Hackers first: shoot players the Hacker Detector flagged before everyone else. Legit first: shoot unflagged players first; flagged hackers only once no legit target is left. Off: normal priority.",Options={"Off","HackersFirst","LegitFirst"},Labels={HackersFirst="Hackers first",LegitFirst="Legit first"},Config={"Ragebot","TargetOrder"}});do local plrs=(cloneref or function(x)return x;end)(game:GetService("Players"));local function isEnemyPlayer(p)local lp=plrs.LocalPlayer;if not lp or p==lp then return false;end;local myEnv=lp:GetAttribute("EnvironmentID");if myEnv~=nil and p:GetAttribute("EnvironmentID")~=myEnv then return false;end;local myId,theirId=lp:GetAttribute("TeamID"),p:GetAttribute("TeamID");if myId~=nil and theirId~=nil then return myId~=theirId;end;local lt,pt=lp.Team,p.Team;return not(lt and pt and lt==pt);end;local function getPlayerOpts()local opts={"All"};local names={};for _,p in ipairs(plrs:GetPlayers())do if isEnemyPlayer(p)then table.insert(names,p.Name);end;end;table.sort(names);for _,n in ipairs(names)do table.insert(opts,n);end;return opts;end;local tpDrop=W:AddDropdown({Label="Target Player",Tooltip="Focus a specific enemy player by name across all Ragebot styles (falls back to normal targeting if they are dead or not an enemy).",Options=getPlayerOpts(),Labels={All="All (Auto)"},Search=true,Config={"Ragebot","TargetPlayer"}});local function refreshPlayers()local opts=getPlayerOpts();tpDrop:SetOptions(opts);if tpDrop.Value~="All"and not table.find(opts,tpDrop.Value)then tpDrop:Set("All",true);end;end;local function watchPlayer(p)tpDrop:Connect(p:GetAttributeChangedSignal("TeamID"),refreshPlayers);tpDrop:Connect(p:GetAttributeChangedSignal("EnvironmentID"),refreshPlayers);tpDrop:Connect(p:GetPropertyChangedSignal("Team"),refreshPlayers);end;for _,p in ipairs(plrs:GetPlayers())do watchPlayer(p);end;tpDrop:Connect(plrs.PlayerAdded,function(p)watchPlayer(p);refreshPlayers();end);tpDrop:Connect(plrs.PlayerRemoving,function()task.defer(refreshPlayers);end);end;local evadeRow=W:AddToggle({Label="Evade When Target Hacking",Tooltip="Hold fire completely while a flagged enemy hacker is alive AND your team's total HP (you included) is above the enemy team's total HP: no target is picked (only evasion runs), so the round can run out on HP. Attacks again once your team drops to their total or the hacker is gone.",Config={"Ragebot","EvadeWhenHacking"}});W:AddButton({Label="Clear Hacker Tags",OnClick=function()local d=K.HackerDetector;local ok,n=pcall(function()return d and d:ClearTags() or nil;end);local text=(not ok or n==nil) and "Hacker detector is not ready" or string.format("Cleared %d hacker tag(s)",n);pcall(function()tbl17.aB().get():Notify(text);end);end});return style,evadeRow;end;local function kf(W)W:AddToggle({Label="Detect Knife",Config={"Ragebot","DetectKnife"}});W:AddToggle({Label="Counter gugugaga",Tooltip="In KH mode, detect high-altitude gugugaga/flying melee users (Y >= 500,000), ignore Detect Knife evasion against them, and lock on with gun fire.",Config={"Ragebot","CounterGugugaga"}});W:AddSlider({Label="Stability",Min=0,Max=1.5,Step=0.001,Config={"Ragebot","Stability"}});W:AddSlider({Label="Shoot Frames",Min=1,Max=5,Config={"Ragebot","ShootFrames"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function cf(W)W:AddToggle({Label="Evade Between Shots",Tooltip="Slow weapons (shotgun, sniper, knife): evade in the gaps instead of standing on the target",Config={"Ragebot","Careful","EvadeBetweenShots"}});W:AddToggle({Label="Attack After Enemy",Tooltip="Only attack an enemy right after it fired or swung, or while its weapon cools down or reloads: go to it, shoot as much as fits and go back to the void just before its weapon can fire again. Weapons with a cooldown under the attack prep (rifles, SMGs, pistols) are only answered on the last shot of the magazine.",Config={"Ragebot","Careful","RetaliateOnly"}});W:AddToggle({Label="Idle Attack",Tooltip="An enemy that has not fired for the Idle Time is attacked normally. When it fires, Attack After Enemy / Hit And Run take over again.",Config={"Ragebot","Careful","IdleAttack"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function uf(W)W:AddToggle({Label="Never Void",Tooltip="Never hide in the void (UE style): no hide phase, and none while reloading, swapping, without a target or between knife stabs. You stay where you are.",Config={"Ragebot","UE","NoVoid"}});W:AddToggle({Label="Backstab Cooldown 0.8",Tooltip="On: the time between two backstabs is HeavyAttackCooldown x 0.8. Off: UE's own x 0.75.",Config={"Ragebot","UE","KnifeCooldown08"}});W:AddSlider({Label="Stay After Stab",Tooltip="how long the backstab stays next to the target after the stab. Too short and the server drops the hit. 0 = leave at once, like the original UE.",Min=0,Max=0.5,Step=0.01,Suffix="s",Config={"Ragebot","UE","KnifeHold"}});W:AddToggle({Label="Void Spam",Tooltip="Hide in the void between attack bursts (UE void spam). Used by the gun and the light attack, not by the backstab.",Config={"Ragebot","UE","VoidSpam"}});W:AddSlider({Label="Void Spam Attack",Tooltip="the amount of time attacking before hiding again (UE adds 0.1 s on top)",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","AttackTime"}});W:AddSlider({Label="Void Spam Hide",Tooltip="how long it stays in void for",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","HideTime"}});W:AddSlider({Label="Shoot Attempts",Tooltip="how many times it will try to fire your weapon (UE: ragebot_shoot_attempts)",Min=1,Max=2,Step=1,Config={"Ragebot","UE","ShootAttempts"}});W:AddDropdown({Label="Knife Attack",Tooltip="Heavy Backstab = UE attack mode knife. Light Attack = UE attack mode melee (fast light attacks with the knife).",Options={"Heavy","Light"},Labels={Heavy="Heavy Backstab",Light="Light Attack"},Config={"Ragebot","UE","KnifeAttack"}});end;local function I(W)local N={"Primary","Secondary","Melee"};for P,P in N,nil,nil do W:AddToggle({Label=string.format("%s Enabled",tostring(P)),Config={"Ragebot","Weapons","Enabled",P}});end;W:AddOrderedList({Label="Weapon Priority",Items=N,Default=N,Config={"Ragebot","Weapons","Priority"}});W:AddDropdown({Label="On Empty",Options={"Reload","Swap","SwapOrReload"},Labels={SwapOrReload="Swap or Reload"},Config={"Ragebot","Weapons","OnEmpty"}});end;local function W(N,P)local a=N:AddGroup({Source=P,Option="ProjectileBreaker"});a:AddRangeSlider({Label="Forward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForward"}});a:AddSlider({Label="Forward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForwardFrequency"}});a:AddRangeSlider({Label="Upward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUp"}});a:AddSlider({Label="Upward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUpFrequency"}});a:AddSlider({Label="Reposition Interval (s)",Min=0.05,Max=2,Step=0.01,Config={"Ragebot","Evasion","ProjectileBreaker","RepositionInterval"}});a:AddToggle({Label="Fallback Character Origin",Config={"Ragebot","Evasion","ProjectileBreaker","FallbackAnchorFromCharacter"}});a:AddSlider({Label="Fallback Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackBaseRadius"}});a:AddSlider({Label="Fallback Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackRadiusRandomFactor"}});end;local function N(P)local a=P:AddDropdown({Label="Evasion Mode",Options={"Off","Random","Translocate","ProjectileBreaker"},Labels={ProjectileBreaker="Projectile Breaker"},Config={"Ragebot","Evasion","Mode"}});local e=P:AddGroup({Source=a,Option="Random"});e:AddToggle({Label="Character Origin",Config={"Ragebot","Evasion","Random","AnchorFromCharacter"}});e:AddSlider({Label="Base Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","Random","BaseRadius"}});e:AddSlider({Label="Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","Random","RadiusRandomFactor"}});P:AddGroup({Source=a,Option="Translocate"}):AddSlider({Label="Offset",Min=-5,Max=5,Step=0.1,Config={"Ragebot","Evasion","Translocate","Offset"}});W(P,a);end;local function H(P)P:AddToggle({Label="Target HUD",Config={"Ragebot","TargetHud","Enabled"}});P:AddToggle({Label="Always Show",Tooltip="Keep the card up: without a ragebot target it shows the nearest enemy.",Config={"Ragebot","TargetHud","AlwaysShow"}});P:AddSlider({Label="Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","Scale"}});P:AddSlider({Label="Item Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","ItemScale"}});P:AddSlider({Label="Offset X (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosX"}});P:AddSlider({Label="Offset Y (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosY"}});end;local function k8xpf(W)W:AddSlider({Label="Attack Height",Tooltip="Height relative to enemy RootPart (default -5 = 5 studs below). Ignored when Avoid OOB is enabled.",Min=-60,Max=60,Step=0.5,Config={"Ragebot","K8xPlusHeight"}});end;local function oobf(W)W:AddToggle({Label="Avoid OOB",Tooltip="Automatically choose attack height and front/back to avoid touching OutOfBoundsParts (overrides Attack Height). Works on all styles except FW UE.",Config={"Ragebot","AvoidOOB"}});end;local function camvf(W)W:AddDropdown({Label="Camera Mode",Tooltip="Off: stay at original position. Godmode: follow in front of locked target with free mouse look. Freecam: follow your character TP position.",Options={"Off","Godmode","Freecam"},Labels={Off="Off",Godmode="Godmode",Freecam="Freecam"},Config={"Ragebot","CameraViewMode"}});end;return function(W)local style,evadeRow=l(W:AddSection({Title="Activation",Side="left"}));local khSection=W:AddSection({Title="KH Settings",Side="left"});kf(khSection);local carefulSection=W:AddSection({Title="Careful Settings",Side="left"});cf(carefulSection);local k8xPlusSection=W:AddSection({Title="k8x+ Settings",Side="left"});k8xpf(k8xPlusSection);local oobSection=W:AddSection({Title="OOB Avoidance",Side="right"});oobf(oobSection);local camViewSection=W:AddSection({Title="Camera Mode",Side="right"});camvf(camViewSection);local ueSection=W:AddSection({Title="UE Settings",Side="left"});uf(ueSection);local weaponSection=W:AddSection({Title="Weapon Strategy",Side="left"});I(weaponSection);local evasionSection=W:AddSection({Title="Evasion",Side="right"});N(evasionSection);local hudSection=W:AddSection({Title="Target HUD",Side="right"});H(hudSection);local fwSection=W:AddSection({Title="FW UE Settings",Side="left"});fwSection:AddToggle({Label="FW Weapon Check",Tooltip="Hide only while the weapon window is open. Slow weapons: the shot / swing cooldown must have at least 0.6 s left. Fast weapons (cooldown up to 0.3 s): the magazine must be nearly empty. Nobody may be reloading, and an enemy starting to reload sends you back to the void. No time limit on the wait.",Config={"Ragebot","FWWeaponCheck"}});local function applyStyle()local picked=style.Value;local isUE=picked=="UE";local isK8xPlus=picked=="k8xPlus";local isK8x=picked=="k8x" or isK8xPlus;local isCareful=picked=="Careful";local isMantis=picked=="Mantis";local isGugu=picked=="gugugaga";local isEmpty=picked=="FWUE";local isRoke=picked=="HitHide";pcall(function()evadeRow:SetVisible(not isRoke);end);if not isGugu and type(K.GugugagaForceLand)=="function"then pcall(K.GugugagaForceLand);end;khSection:SetVisible(not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);evasionSection:SetVisible(not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);ueSection:SetVisible(isUE);carefulSection:SetVisible(isCareful);weaponSection:SetVisible(not isRoke and not isEmpty and not isK8x and not isMantis and not isGugu);hudSection:SetVisible(not isEmpty and not isMantis);fwSection:SetVisible(picked=="FWUE");k8xPlusSection:SetVisible(isK8xPlus);oobSection:SetVisible(not isEmpty and not isMantis and not isGugu);end;applyStyle();pcall(function()style.ValueChanged:Connect(applyStyle);end);end;end
 
 tbl17.ih = function()
 local ih = tbl17.cache.ih
@@ -84283,7 +84379,7 @@ local index2 = {}
 index2.__index = index2
 
 index2.new = function(arg, arg2)
-return setmetatable({ _fighters = arg, _playerTags = arg2 }, index2)
+return setmetatable({ _fighters = arg, _playerTags = arg2, _inMapAt = setmetatable({}, { __mode = "k" }) }, index2)
 end
 
 -- Evade When Target Hacking (now: hold fire when ahead on HP): while the enemy team's total health is
@@ -84306,9 +84402,29 @@ end
 return arg:_PickTarget(nil)
 end
 
+-- Can it be hit where it is? Inside the map, or it was a moment ago (somebody who hops in and out of the void must not
+-- make us change targets with every hop).
+local IN_MAP = 1e6
+local STILL_HERE = 0.35
+local function reachable(arg, state, now2)
+local rootPart = state.Character.State.RootPart
+if rootPart == nil then
+return false
+end
+local position = rootPart.Position
+if math.max(math.abs(position.X), math.abs(position.Y), math.abs(position.Z)) < IN_MAP then
+arg._inMapAt[state] = now2
+return true
+end
+return now2 - (arg._inMapAt[state] or -math.huge) < STILL_HERE
+end
+
 -- `skip` gets the candidate's FighterState and is asked before the target record is allocated.
+-- The picked Target Player first; else Target Order, then somebody inside the map before somebody in the void, then
+-- the one we are already on.
 index2._PickTarget = function(arg, skip)
-local targetPlayerName = v115.Data.Ragebot.TargetPlayer
+local ragebot = v115.Data.Ragebot
+local targetPlayerName = ragebot.TargetPlayer
 if type(targetPlayerName) == "string" and targetPlayerName ~= "" and targetPlayerName ~= "All" then
 for k, v116 in arg._fighters.EnemyByPlayer, nil, nil do
 if k ~= nil and k.Name == targetPlayerName and fn36(v116) and not (skip and skip(v116)) then
@@ -84316,37 +84432,31 @@ return fn37(v116)
 end
 end
 end
-local prioritizeHackers = v115.Data.Ragebot.TargetOrder == "HackersFirst"
--- Prioritize Legit: unflagged enemies first; the loop below (which does not skip hackers when
--- PrioritizeHackers is off) then picks a flagged hacker only if no legit enemy qualified.
-if v115.Data.Ragebot.TargetOrder == "LegitFirst" then
+local order = ragebot.TargetOrder
+local now2 = os.clock()
+local best, bestScore = nil, -1
 for k, v116 in arg._fighters.EnemyByPlayer, nil, nil do
-if not arg._playerTags:Has(k, "Hacker") and fn36(v116) and not (skip and skip(v116)) then
-return fn37(v116)
-end
-end
-end
-
-if prioritizeHackers then
-for _, v116 in arg._playerTags:GetPlayersWith("Hacker") do
-local v117 = arg._fighters.StateByPlayer[v116]
-if v117 ~= nil and fn36(v117) and not (skip and skip(v117)) then
-return fn37(v117)
-end
-end
-end
-
-for k, v116 in arg._fighters.EnemyByPlayer, nil, nil do
-if prioritizeHackers and arg._playerTags:Has(k, "Hacker") then
-continue
-end
-
 if fn36(v116) and not (skip and skip(v116)) then
-return fn37(v116)
+local score = 0
+if order == "HackersFirst" or order == "LegitFirst" then
+local hacker = arg._playerTags:Has(k, "Hacker") and true or false
+if hacker == (order == "HackersFirst") then
+score = 4
 end
 end
-
-return nil
+if reachable(arg, v116, now2) then
+score = score + 2
+end
+if v116 == arg._lastPick then
+score = score + 1
+end
+if score > bestScore then
+best, bestScore = v116, score
+end
+end
+end
+arg._lastPick = best
+return best ~= nil and fn37(best) or nil
 end
 
 index2.HasTargets = function(arg)
@@ -85391,6 +85501,9 @@ local targetPart = resolveGunHeadPart(target.AliveState, gun)
 if targetPart == nil then
 return nil, nil
 end
+if not K.HeadInPlace(target.AliveState, targetPart) then
+return nil, nil, true
+end
 local position = targetPart.Position
 local rootPart0 = target.AliveState.RootPart
 local rootPos0 = rootPart0 ~= nil and rootPart0.Position or position
@@ -85671,6 +85784,7 @@ end
 
 -- Give our PhysicsRepRootPart back to our own root once the ragebot lets go (UE never did this explicitly).
 index2.ResetState = function(arg)
+arg._partGlue:Free()
 arg._ueNextShot = 0
 local ourPart = arg._ueOurPart
 if ourPart ~= nil then
@@ -87112,13 +87226,20 @@ if arg.__type == "Gun" then return "Primary" end
 return nil
 end
 
+-- ROKE has no Weapon Strategy: every weapon may be used, in the normal order
+local ROKE_ORDER = { "Primary", "Secondary", "Melee" }
+local function isRoke()
+return v115.Data.Ragebot.KnifeMode == "HitHide"
+end
+
 local function fn37(arg)
-return v115.Data.Ragebot.Weapons.Enabled[arg] == true
+return isRoke() or v115.Data.Ragebot.Weapons.Enabled[arg] == true
 end
 
 return { getAction = function(arg)
 local weapons = v115.Data.Ragebot.Weapons
-local onEmpty = weapons.OnEmpty
+local onEmpty = isRoke() and "SwapOrReload" or weapons.OnEmpty
+local priority = isRoke() and ROKE_ORDER or weapons.Priority
 local huge = math.huge
 local huge2 = math.huge
 local flag19 = false
@@ -87147,7 +87268,7 @@ local v119 = fn36(v118)
 
 if not (v119 == nil or not fn37(v119)) then
 flag19 = v86[34]
-local huge3 = table.find(weapons.Priority, v119) or math.huge
+local huge3 = table.find(priority, v119) or math.huge
 
 if ueKnifeMode and v118.__type == "Melee" and v118.Name == "Knife" then
 ueKnife = v118
@@ -89219,11 +89340,13 @@ local function rageGlueRestore(g)
 	-- Put the hitbox back on its owner first; re-welding it from the glue point would
 	-- drag the character along (the other hub restores the CFrame before the weld too).
 	if g.part and g.root and g.root.Parent and g.rel then
-		rageSetCFrame(g.part, g.root.CFrame * g.rel)
+		rageSetCFrame(g.part, K.HeadPlace(g.part) or g.root.CFrame * g.rel)
 	end
 	if g.weld and g.part1 then rageSetProp(g.weld, "Part1", g.part1) end
 	if g.part then rageSetProp(g.part, "Anchored", g.wasAnchored) end
 	rage._glues[g.part] = nil
+	K.HoldHead(g.part, false)
+	pcall(K.FixHead, g.part)
 end
 
 -- Drops our reference on the currently bound hitbox (restored at once when it was the last one).
@@ -89264,6 +89387,10 @@ local function rageGlueReleaseAll()
 	end
 end
 
+K.OwnHeads("LYC", function()
+	if next(rage._glues) ~= nil then rageGlueReleaseAll() end
+end)
+
 -- Keeps every glued hitbox on its owner and expires unreferenced ones.
 local function rageGlueTick()
 	if next(rage._glues) == nil then return end
@@ -89276,7 +89403,7 @@ local function rageGlueTick()
 			rageGlueRestore(g)
 		elseif g.rel and not (rage.HubGlueActive and rage._glueBound == g.part) then
 			-- Anchored hitboxes no longer follow their weld: keep them on the target.
-			rageSetCFrame(g.part, g.root.CFrame * g.rel)
+			rageSetCFrame(g.part, K.HeadPlace(g.part) or g.root.CFrame * g.rel)
 		end
 	end
 end
@@ -89287,7 +89414,7 @@ local function rageGlueAcquire(part)
 		if rage.HubGlueActive then
 			rageSetCFrame(part, CFrame.new(rage.HubGluePoint))
 		elseif g and g.root and g.root.Parent and g.rel then
-			rageSetCFrame(part, g.root.CFrame * g.rel)
+			rageSetCFrame(part, K.HeadPlace(g.part) or g.root.CFrame * g.rel)
 		end
 		return
 	end
@@ -89297,6 +89424,9 @@ local function rageGlueAcquire(part)
 		g.refs = g.refs + 1
 		g.expireAt = nil
 	else
+		K.TakeHeads("LYC")
+		pcall(K.FixHead, part)
+		K.HoldHead(part, true)
 		local weld = part:FindFirstChildWhichIsA("WeldConstraint")
 		local groot = part.Parent and part.Parent:FindFirstChild("HumanoidRootPart")
 		g = {
@@ -92783,11 +92913,16 @@ local function hitHideBuild(ctx)
 			if g.weld ~= nil then g.weld.Part1 = g.part1 end
 			g.part.Anchored = g.anchored
 		end)
+		K.HoldHead(g.part, false)
+		pcall(K.FixHead, g.part)
 		if root ~= nil then setRepRoot(root, root) end
 	end
 	local function glue(root, head)
 		if glued ~= nil and glued.part ~= head then unglue(root) end
 		if glued == nil then
+			K.TakeHeads("ROKE")
+			pcall(K.FixHead, head)
+			K.HoldHead(head, true)
 			local weld = head:FindFirstChildOfClass("WeldConstraint")
 			local g = { part = head, weld = weld, part1 = weld and weld.Part1, anchored = head.Anchored }
 			if g.part1 ~= nil then
@@ -92800,6 +92935,7 @@ local function hitHideBuild(ctx)
 		setRepRoot(root, head)
 		head.CFrame = CFrame.new(park)
 	end
+	K.OwnHeads("ROKE", function() unglue(nil) end)
 
 	-- ---- who and what ----------------------------------------------------------------------------
 	local function body(p)
@@ -94227,7 +94363,32 @@ end
 end)
 end
 
+-- every enemy head nobody holds: note where it belongs, put it back when it is somewhere else
+local function checkHeads(arg)
+local now2 = os.clock()
+if not arg._enabled and now2 - (arg._headsAt or 0) < 0.5 then
+return
+end
+arg._headsAt = now2
+for _, enemyState in arg._targetSelection._fighters.EnemyByPlayer, nil, nil do
+local alive = enemyState.Character.State
+if alive ~= nil and alive.Alive then
+local head = alive.HitboxHead
+if head ~= nil then
+K.NoteHead(head)
+K.FixHead(head)
+end
+local small = alive.TargetPartsByName ~= nil and alive.TargetPartsByName.HitboxHeadSmall or nil
+if small ~= nil then
+K.NoteHead(small)
+K.FixHead(small)
+end
+end
+end
+end
+
 index2.Update = function(arg, arg2)
+pcall(checkHeads, arg)
 -- publish the round status (same source as UE's ueRoundActive) for the Careful style's Round Start Delay
 do
 -- The round status is DuelController.CurrentObject.Data.Status, cycling RoundStarted -> RoundFinished ->
@@ -95352,6 +95513,14 @@ end
 
 
 index2._Plan = function(arg, arg2, arg3, arg4, arg5, arg6, arg7)
+-- Only KH parks the head. The other styles aim at where it is, so it goes back first, and a head that is still not on
+-- its body is not shot at (that is a shot into the distance).
+if K.RagebotStyle(v115.Data.Ragebot.KnifeMode) ~= "Original" then
+arg._hitscanStrategy._partGlue:Free()
+if arg4 ~= nil and not K.HeadInPlace(arg4.AliveState) then
+arg4 = nil
+end
+end
 if K.RagebotStyle(v115.Data.Ragebot.KnifeMode) == "gugugaga" then
 return arg:_PlanGugugaga(arg2, arg3, arg4, arg5)
 end
