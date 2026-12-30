@@ -85502,6 +85502,114 @@ local netWait = math.max((gun._lxNetBusyUntil or 0) - now2, 0)
 return math.max(cdLeft, eqLeft, relLeft, netWait), (eqLeft > 0 or netWait > 0), (relLeft > 0 or netWait > 0), cdLeft > 0
 end
 
+-- KH with Shotgun / Shorty / Sniper (anything with pellets, a wide spread or a scope). Plan cannot hit with these: its
+-- packet says the shot starts 90,000,000 studs away, so any spread misses, and a Sniper only counts on the small head
+-- hitbox. From the logs, enemy inside the map: 30 of 2191 requests hit that way with Shotgun and Sniper, against 789 of
+-- 1214 from a real spot next to the head at the weapon's own pace. So: stand right at the head the whole time (between
+-- shots too, no hiding), shoot from there, one shot per cooldown.
+index2.PlanClose = function(arg, target, gun, ourPart, localFighterState, shootAllowed)
+arg._partGlue:Free(ourPart)
+local targetPart = resolveGunHeadPart(target.AliveState, gun)
+if targetPart == nil then
+return nil, nil
+end
+if shootAllowed == false then
+K.LastGluedWorldCFrame = nil
+local random2 = math.random
+return CFrame.new(math.random(-1000000, 1000000), math.random(5000, 10000), random2(-1000000, 1000000)), nil
+end
+local position = K.HeadPosition(target.AliveState, targetPart)
+local rootPart = target.AliveState.RootPart
+local targetChar = targetPart.Parent
+
+local crouching = false
+if localFighterState ~= nil then
+local okCrouch, isCrouching = pcall(localFighterState.IsCrouching, localFighterState)
+crouching = okCrouch and isCrouching == true
+end
+local eyeOffset = crouching and Vector3.new(0, 0.25, 0) or Vector3.new(0, 1.75, 0)
+local above = position + Vector3.new(0.15, 2.15 - eyeOffset.Y, 0.15)
+local standPosition = resolveRiotBypassStand(target, position, eyeOffset, 2.15, targetChar, ourPart, ueS.AvoidOOB())
+if standPosition == nil then
+standPosition = ueS.AvoidOOB() and ueS.AvoidOOBPosition(target, eyeOffset, ourPart) or above
+if not ueS.AvoidOOB() and not k8xLineClear(standPosition + eyeOffset, position, targetChar, ourPart) then
+local look = rootPart ~= nil and rootPart.CFrame.LookVector or Vector3.new(0, 0, -1)
+local right = rootPart ~= nil and rootPart.CFrame.RightVector or Vector3.new(1, 0, 0)
+for _, dir in { -look, look, right, -right, Vector3.new(0, -1, 0) } do
+local cand = position + dir * 2.15 - eyeOffset
+if k8xLineClear(cand + eyeOffset, position, targetChar, ourPart) then
+standPosition = cand
+break
+end
+end
+end
+end
+local origin = safeLookAt(standPosition + eyeOffset, position)
+arg._ueOurPart = ourPart
+arg._closeOn, arg._closeNow = true, true
+arg._partGlue:SetRepRoot(ourPart, workspace.Terrain)
+local serverCFrame = CFrame.new(standPosition) * CFrame.Angles(math.rad(90), 0, 0)
+K.LastGluedWorldCFrame = CFrame.new(standPosition)
+
+-- The server has to have our spot before the shot: hold after arriving, and again when the enemy teleports (but not
+-- for ever: somebody who never stops teleporting is shot at 0.4 s after the gun is ready anyway)
+local now2 = tick()
+local shootCd = (gun.Info ~= nil and tonumber(gun.Info.ShootCooldown)) or 0.125
+if arg._closeTarget ~= targetPart or now2 - (arg._closeSeenAt or 0) > 0.15 then
+arg._closeReadyAt = now2 + spreadPreHold()
+arg._closeLatest = now2 + 0.4
+elseif (position - arg._closePosition).Magnitude > 12 and now2 < arg._closeLatest then
+arg._closeReadyAt = now2 + spreadPreHold()
+end
+arg._closeTarget, arg._closeSeenAt, arg._closePosition = targetPart, now2, position
+
+local waitLeft, eqBusy, relBusy = spreadCooldownWait(gun, os.clock(), now2, arg._closeCdUntil)
+local okAmmo, ammo = pcall(gun.GetAmmo, gun)
+if okAmmo and type(ammo) == "number" and ammo <= 0 then
+K.ShotWhy = "no-ammo"
+return serverCFrame, nil
+end
+if waitLeft > 0 then
+K.ShotWhy = eqBusy and not relBusy and "equip" or relBusy and "reload" or "cooldown"
+return serverCFrame, nil
+end
+if now2 < arg._closeReadyAt then
+K.ShotWhy = "standing"
+return serverCFrame, nil
+end
+-- 0.08: two requests can arrive closer together than they were sent, and one that is too early is lost
+arg._closeCdUntil = now2 + shootCd + 0.08
+arg._closeLatest = arg._closeCdUntil + 0.4
+gun._lxOwnCdUntil = now2 + shootCd
+local attempts = ueS.ShootAttempts()
+return serverCFrame, function()
+for _ = 1, attempts do
+gun:ShootEncoded(
+ueEncode.encode(origin),
+ueEncode.encode(origin),
+targetPart,
+ueEncode.encode(CFrame.new(math.random() * 0.1, math.random() * 0.1, math.random() * 0.1))
+)
+end
+end
+end
+
+-- once per frame after planning: not standing at anybody any more = our own rep root back (unless the glue has it)
+index2.EndClose = function(arg, ourPart)
+if arg._closeNow then
+arg._closeNow = false
+return
+end
+if not arg._closeOn then
+return
+end
+arg._closeOn = false
+if K.RagebotStyle(v115.Data.Ragebot.KnifeMode) == "Original" and arg._partGlue:FindAnchor(ourPart) == nil then
+arg._partGlue:SetRepRoot(ourPart, ourPart)
+arg._ueOurPart = nil
+end
+end
+
 -- k8x gun path: PlanUE's packet (origin = our own stand position + eye height, aimed at the head, \2 = HitboxHead,
 -- jittered \3, 1/120 s pacing, ShootAttempts re-encodes) but the stand is `below` studs straight UNDER the target's
 -- root part instead of 3 above his head. Returns the server CFrame and the shot (nil while paced / blocked).
@@ -94907,6 +95015,7 @@ end
 pcall(targetHud.Update, target)
 
 local v131 = arg:_Plan(arg2, v130, target, state.RootPart, clientCFrame, mode)
+arg._hitscanStrategy:EndClose(state.RootPart)
 arg:_ApplyPlan(v131, target, innerContext)
 local reloadGun = arg._reloadGun
 
@@ -94925,7 +95034,7 @@ if weaponAction ~= nil then
 tbl17.ragebotLastFire = os.clock()
 weaponAction()
 
-if v132 ~= nil and (K.RagebotStyle(v115.Data.Ragebot.KnifeMode) == "Original" or not (arg._hitscanStrategy ~= nil and arg._hitscanStrategy.IsHighSpreadGun(v132))) and (v132 ~= nil and v132.ShotRequestCount - shotRequestCount or 0) > 0 and v132:GetExpectedAmmoAfterPendingShots() <= 0 then
+if v132 ~= nil and not (arg._hitscanStrategy ~= nil and arg._hitscanStrategy.IsHighSpreadGun(v132)) and (v132 ~= nil and v132.ShotRequestCount - shotRequestCount or 0) > 0 and v132:GetExpectedAmmoAfterPendingShots() <= 0 then
 if isUE() or ueS.IsK8x() then
 -- not "isUE() and x or y": with Never Void on, ueVoidPlan's CFrame is nil and that idiom would fall through
 innerContext.CharacterController:SetServerCFrame(ueVoidPlan(arg, v132, state.RootPart).CFrame)
@@ -95754,7 +95863,7 @@ end
 local item = arg3.Item
 
 if item.__type == "Gun" then
-if item:IsReloading() or ((isUE() or khGunUE()) and ueS.SegmentedReloading(item)) then
+if item:IsReloading() or ((isUE() or khGunUE() or arg._hitscanStrategy.IsHighSpreadGun(item)) and ueS.SegmentedReloading(item)) then
 K.ShotWhy = "reload"
 if isUE() then
 return ueVoidPlan(arg, item, arg5, "reloading...")
@@ -95765,6 +95874,13 @@ if isUE() or khGunUE() then
 local localFighterState = arg._innerContext ~= nil and arg._innerContext.FighterState or nil
 local v131, v132 = arg._hitscanStrategy:PlanUE(arg2, arg4, item, arg5, localFighterState)
 return { CFrame = v131, WeaponAction = v132, ShouldSkipDefense = v86[34] }
+end
+if arg._hitscanStrategy.IsHighSpreadGun(item) then
+local localFighterState = arg._innerContext ~= nil and arg._innerContext.FighterState or nil
+local v131, v132 = arg._hitscanStrategy:PlanClose(arg4, item, arg5, localFighterState, flag19)
+if v131 ~= nil then
+return { CFrame = v131, WeaponAction = v132, ShouldSkipDefense = v86[34] }
+end
 end
 local v131, v132 = arg._hitscanStrategy:Plan(arg2, arg4, item, arg5, flag19)
 return { CFrame = v131, WeaponAction = v132, ShouldForceCrouch = true, IsAimPose = v132 ~= nil }
