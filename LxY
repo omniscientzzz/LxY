@@ -84446,6 +84446,9 @@ if ragebot.KnifeMode == "HitHide" then -- KH filling in for ROKE goes by ROKE's 
 holdOnLead = ragebot.RokeHpCheck ~= false
 end
 if holdOnLead and K.EnemyTeamHpBelowMine() then
+if ragebot.KnifeMode == "HitHide" then -- ROKE hides from everybody while ahead, tagged or not
+return nil
+end
 if K._onlyHackerEnemiesAlive then
 return nil
 end
@@ -92768,9 +92771,9 @@ do -- HH (Hit Then Hide: its own module on its own Heartbeat, hithide_module.lua
 --   * as soon as our side is ahead on HP, leave and hide farther than 1.34e8 studs away (measured: 0 damage there);
 --   * two stances, both scored by the HP they traded: A = glued to the target's head, B = not glued, standing 400-900
 --     studs above our own real spot with the muzzle at our own position (the one that works on somebody glued to us);
---   * never leave a target that is one or two bullets from dead while they are landing, and when we are far ahead and
---     it is nearly dead and back in the map, go out again to finish it (waiting longer after every try that fails);
---   * against a weapon that hurts a lot per hit (sniper, shotgun, launcher, knife ...) leave the moment we lead;
+--   * with the HP check on that is the same frame the lead shows, in every kind of visit and against every weapon, and it
+--     does not go out again while we lead (2026-12-30; it used to stay until 0.3 - 0.5 s passed without a hit, and against
+--     somebody who only walks until he was dead). With the HP check off it never leaves for the lead;
 --   * tied and neither stance worth it: stay hidden for RETRY s, then try again (against a shotgun: stay hidden);
 --   * a target with a melee weapon in hand is never just stood in front of: stay away, look at its first swing, then
 --     - it stays on us: glued to its head its swings hit nothing; the moment it has swung go far away, step out 0.28 s
@@ -92787,8 +92790,8 @@ local function hitHideBuild(ctx)
 	local OPEN = 0.95          -- s into the round: spawn protection is gone about then
 	local EARLY = 0.12         -- ... minus this when we were shot in the last opening
 	local HOLD = 0.2           -- slow guns: the server has to have held the stance this long before the shot
-	local BANK = 25            -- being hit while this far ahead (or at 30 HP or less) = leave
 	local CUT = 40             -- a visit that is this many HP down is over
+	local GO_FINISH = false    -- (off: it means going out while we lead)
 	local FINISH = 45          -- far ahead and the target at this HP or less: go back and finish it ...
 	local FINISH_LEAD = 60     -- ... when we lead by at least this much, so a failed try cannot cost the round
 	local IN_MAP = 1e6         -- ... and only while it is really there, not parked in the void
@@ -92817,7 +92820,7 @@ local function hitHideBuild(ctx)
 	-- 1 the normal one, 2 change spots while shooting, 3 only glued to its head, 4 show up and leave, 5 come out late
 	local WAYS = 5
 	-- somebody who just walks (never jumps to another place, never leaves the map, is not on us) cannot get away: stay on
-	-- its head until it is dead, also when we lead. Private server 2026-12-28: glued to its head it CAN hit us (Shotgun: 80 to
+	-- its head until it is dead or we lead. Private server 2026-12-28: glued to its head it CAN hit us (Shotgun: 80 to
 	-- 120 in 3 of 4 rounds), and from 400-900 studs above we never hit it (roofs). So against a weapon that hurts, or once we
 	-- took SAFE this round: only show up on its head for a moment, again and again, too short for a human to react to
 	local SAFE = 40
@@ -93526,10 +93529,7 @@ local function hitHideBuild(ctx)
 		-- is it standing in the map where a visit can hit it?
 		local reach = math.max(math.abs(foePos.X), math.abs(foePos.Y), math.abs(foePos.Z)) < IN_MAP
 		R.reachAt = reach and (R.reachAt or now) or nil
-		-- staying next to it is only a fair trade against a gun that needs many bullets; one hit of a heavy weapon
-		-- takes the whole lead back, so there the lead is taken home at once
 		local threat = threatOf(target)
-		local heavy = threat >= HEAVY and not R.kill
 		foeHeals(target, foeHum, now)
 		local mending = not R.kill and (now < (R.healAway or 0) or now - (R.healAt or -9) < HEAL_FLICK)
 		if mending and V ~= nil then
@@ -93606,7 +93606,7 @@ local function hitHideBuild(ctx)
 				if C.best == nil then C.i = C.i + 1 end
 				leave()
 				R.go = now + 1
-			elseif gun.ammo == 0 or C.hurt > 0 and ahead > 0 then
+			elseif gun.ammo == 0 or ahead > 0 then
 				leave()
 			elseif now - math.max(V.good or 0, V.wayAt) > (V.good and 1 or CLUB_TRY) then
 				C.best = nil
@@ -93614,13 +93614,12 @@ local function hitHideBuild(ctx)
 				V.next = true
 			end
 		elseif V ~= nil and V.fly then
-			-- it cannot reach us from there: stay on it until the magazine is empty; hurt anyway = only while not ahead
-			if V.staken > 0 then R.flyHurt = true end
+			-- it cannot reach us from there: stay on it until the magazine is empty or we lead
 			local quiet = now - math.max(R.hitAt or 0, V.fired or now)
 			if R.hitAt ~= nil then L.flyMiss = 0 end
 			local none = R.hitAt == nil and V.fired ~= nil and now - V.fired > FLY_TRY + (slow and gun.cd or 0)
 			if none or R.hitAt == nil and gun.ammo == 0 then L.flyMiss = (L.flyMiss or 0) + 1 end
-			if none or gun.ammo == 0 or not R.fly or V.staken > 0 or R.flyHurt and ahead > 0 or quiet > 1.5 then
+			if none or gun.ammo == 0 or not R.fly or V.staken > 0 or ahead > 0 or quiet > 1.5 then
 				leave()
 			end
 		elseif V ~= nil and V.finish then
@@ -93671,7 +93670,7 @@ local function hitHideBuild(ctx)
 		elseif V ~= nil and R.kill then
 			local quiet = now - math.max(R.hitAt or 0, V.fired or now)
 			local short = R.peek and R.stoodAt ~= nil and now - math.max(R.stoodAt, R.freeAt or 0) >= (slow and HOLD + 0.1 or PEEK)
-			if gun.ammo == 0 or quiet > patience or short then
+			if gun.ammo == 0 or ahead > 0 or quiet > patience or short then
 				R.missAt = V.stance ~= "F" and V.foe0 or nil -- (a roof is not a reason to stop playing it like this)
 				if V.stance == "F" and V.fired ~= nil and V.sdealt == 0 then R.roofAt = now end
 				V.opening = nil
@@ -93680,12 +93679,7 @@ local function hitHideBuild(ctx)
 			end
 		elseif V ~= nil then
 			local quiet = now - math.max(R.hitAt or 0, V.fired or now)
-			local out = gun.ammo == 0 or heavy and ahead > 0
-			if V.stance == "A" then
-				local dying = foeHp <= 30 and quiet < 0.2 and hp > 30
-				if ahead > 0 and (quiet > 0.3 or now - R.hurtAt < 0.2 and not dying and (ahead >= BANK or hp <= 30)) then out = true end
-				if V.staken - V.sdealt >= CUT then out = true end
-			end
+			local out = gun.ammo == 0 or ahead > 0 or V.stance == "A" and V.staken - V.sdealt >= CUT
 			if out then
 				score()
 				leave()
@@ -93755,7 +93749,7 @@ local function hitHideBuild(ctx)
 				ready = false
 			end
 			if V == nil and not mending and ready and gun.ammo > 0 and not protected and rt >= OPEN and now >= R.go
-				and now >= (C.rest or 0) and now >= ctx.delayUntil() and not (C.hurt > 0 and ahead > 0) then
+				and now >= (C.rest or 0) and now >= ctx.delayUntil() and ahead <= 0 then
 				C.under = buried(foePos, target.Character)
 				C.order = C.under and { 3, 4, 5, 2, 1 } or { 1, 2, 5, 3, 4 }
 				V = { club = true, stance = "G", since = now, dealt = 0, sdealt = 0, staken = 0, switches = 0, next = true }
@@ -93797,8 +93791,8 @@ local function hitHideBuild(ctx)
 		end
 		if V == nil and not gone and not mending and not R.watch and now >= R.go and rt >= start and now >= ctx.delayUntil() and ready and (not protected or inWindow) then
 			R.opened = true
-			local finish = not R.kill and ahead >= FINISH_LEAD and foeHp <= FINISH and R.reachAt ~= nil and now - R.reachAt > 0.15 and now >= (R.finishAt or 0) and threat < hp
-			local need = ahead <= 0 or R.fly and not R.flyHurt or R.kill == true and not ((R.tot or 0) >= SAFE and ahead > 0 and threat >= HEAVY)
+			local finish = GO_FINISH and not R.kill and ahead >= FINISH_LEAD and foeHp <= FINISH and R.reachAt ~= nil and now - R.reachAt > 0.15 and now >= (R.finishAt or 0) and threat < hp
+			local need = ahead <= 0
 			if R.missAt ~= nil then -- (looked at when we go out again: the HP we see is late)
 				R.miss = foeHp < R.missAt and 0 or (R.miss or 0) + 1
 				R.missAt = nil
