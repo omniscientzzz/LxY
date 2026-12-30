@@ -85509,6 +85509,8 @@ local position = rootPart ~= nil and rootPart.Position or Vector3.zero
 return math.max(math.abs(position.X), math.abs(position.Y), math.abs(position.Z)) > 14000000
 end
 
+index2.ClosePreHold = spreadPreHold
+
 -- Where to stand to hit with a gun that has pellets, a wide spread or a scope: 2.15 studs from the head with a clear line
 -- to it. Returns our position, the shot origin (looking at the head), the hitbox to hit and where that is.
 index2.CloseStand = function(target, gun, ourPart, crouching)
@@ -92865,9 +92867,17 @@ local function hitHideBuild(ctx)
 	local E1 = { ["\0"] = -9e37, ["\1"] = 0, ["\2"] = 0, ["\3"] = -PI2, ["\4"] = math.pi, ["\5"] = math.pi }
 	local E2 = { ["\0"] = 0, ["\1"] = -90000000, ["\2"] = 0, ["\3"] = -PI2, ["\4"] = math.pi, ["\5"] = math.pi }
 	local E3 = { ["\0"] = 0, ["\1"] = 1, ["\2"] = 0, ["\3"] = 0, ["\4"] = 0, ["\5"] = 0 }
-	local function sendShot(id, head, own)
+	local function enc(cf)
+		local x, y, z = cf:ToOrientation()
+		return { ["\0"] = cf.X, ["\1"] = cf.Y, ["\2"] = cf.Z, ["\3"] = x, ["\4"] = y, ["\5"] = z }
+	end
+	-- `from` = the shot really starts there (CFrame), else see stance A / B
+	local function sendShot(id, head, own, from)
 		local a, b = E1, E2
-		if own ~= nil then
+		if from ~= nil then
+			a = enc(from)
+			b = a
+		elseif own ~= nil then
 			b = { ["\0"] = own.X, ["\1"] = own.Y + MUZZLE, ["\2"] = own.Z, ["\3"] = PI2, ["\4"] = 0, ["\5"] = 0 }
 			a = b
 		end
@@ -93202,8 +93212,65 @@ local function hitHideBuild(ctx)
 			L.A, L.B, L.OA, L.OB = 0.1, 0.2, 0.3, 0.2
 		end
 	end
+	-- Shotgun, Shorty and Sniper (R.near, 2026-12-30): pellets and spread miss from stance A's far origin and from stance B's
+	-- 400-900 studs, and the Sniper only counts on the small head hitbox. Every visit, its timing and its end stay the same,
+	-- but with these the place is 2 studs from the head (stance "C"), the packet starts there, one shot per cooldown, and
+	-- between two shots we are far away. The session logs, enemy in the map: 30 hits of 2191 requests the old way with
+	-- Shotgun and Sniper, 789 of 1214 like this.
+	local NEAR_GUNS = { Shotgun = true, Shorty = true, Sniper = true }
+	local close = { on = false, at = -9, last = -9, n = 0, hold = HOLD }
+	local function leaveClose(root)
+		if close.on then
+			close.on = false
+			if root ~= nil then setRepRoot(root, root) end
+		end
+	end
+	local function closeSpot(root)
+		local ok, spot, from, part, pos, hold = pcall(ctx.closeStand, R.target, R.gun.item, root, crouched)
+		if ok and spot ~= nil then return spot, from, part, pos, hold end
+		if not ok and M.Error ~= tostring(spot) then
+			M.Error = tostring(spot)
+			warn("[LxY] ROKE close: " .. M.Error)
+		end
+		return nil
+	end
+	local function standClose(root, now)
+		if glued ~= nil then unglue(root) end
+		local spot, from, part, pos, hold = closeSpot(root)
+		if spot == nil then return false end
+		close.on = true
+		setRepRoot(root, workspace.Terrain)
+		root.CFrame = CFrame.new(spot) * CFrame.Angles(PI2, 0, 0)
+		-- the server has to have our place before the shot: again when the target jumps, but not for ever
+		if R.stood ~= "C" or close.part ~= part then
+			R.stood, R.stoodAt, close.late = "C", now, now + 0.4
+		elseif (pos - close.pos).Magnitude > 12 and now < close.late then
+			R.stoodAt = now
+		end
+		close.part, close.pos, close.from, close.hold = part, pos, from, hold
+		return true
+	end
+	-- one shot per cooldown, sent twice (0.06 s apart, in case the first one is a moment too early for the server)
+	local function closeDue(gun, now)
+		local ok, equip = pcall(function() return gun.item._equip_cooldown end)
+		if ok and type(equip) == "number" and equip > tick() and equip < tick() + 5 then return false end
+		if close.id ~= gun.id or now - close.at >= gun.pace + 0.08 then
+			close.id, close.at, close.last, close.n = gun.id, now, now, 1
+			return true
+		end
+		if close.n < 2 and now - close.last >= 0.06 and now - close.at < 0.2 then
+			close.last, close.n = now, close.n + 1
+			return true
+		end
+		return false
+	end
+	-- shot sent and the next one not due for a while: nothing to stand there for
+	local function cooling(gun, now)
+		return close.id == gun.id and now - close.at > 0.16 and close.at + gun.pace + 0.08 - now > close.hold + 0.1
+	end
 	local function letGo(root)
 		if glued ~= nil then unglue(root) end
+		leaveClose(root)
 		restoreClient()
 		V, R = nil, nil
 		crouch(false)
@@ -93258,10 +93325,17 @@ local function hitHideBuild(ctx)
 	end
 	local function hide(root)
 		if glued ~= nil then unglue(root) end
+		leaveClose(root)
 		R.stood = nil
 		root.CFrame = far()
 	end
 	local function stand(root, stance, head, now)
+		-- (riding above a flyer and being glued to a knife as bait stay what they are)
+		if R.near and stance ~= "F" and not (V ~= nil and V.dodge) and not (V == nil and R.stick) then
+			if not R.gun.far and standClose(root, now) then return end
+			stance = "A"
+		end
+		leaveClose(root)
 		if stance == "B" then
 			if glued ~= nil then unglue(root) end
 			if R.spot == nil or R.mv and now - (R.spotAt or 0) >= (R.dwell or MOVE) then
@@ -93354,6 +93428,10 @@ local function hitHideBuild(ctx)
 			return
 		end
 
+		gun.pace, gun.far = gun.cd, math.max(math.abs(foeRoot.Position.X), math.abs(foeRoot.Position.Y), math.abs(foeRoot.Position.Z)) > 1.4e7
+		R.gun, R.near = gun, NEAR_GUNS[gun.name]
+		if R.near then gun.cd = math.max(gun.cd, 0.3) end
+		M.Gun, M.Dist = gun.name, (foeRoot.Position - real.cf.Position).Magnitude
 		local rt = now - R.t0
 		local L = scores(target)
 		local hp, foeHp = hum.Health, foeHum.Health
@@ -93366,6 +93444,7 @@ local function hitHideBuild(ctx)
 		if R.foeHp ~= nil and foeHp < R.foeHp then
 			local d = math.floor(R.foeHp - foeHp + 0.5)
 			R.hitAt = now
+			M.Hits, M.Dealt = (M.Hits or 0) + 1, (M.Dealt or 0) + d
 			L.noHit = 0
 			if R.farAt ~= nil and now - R.farAt > FAR_WAIT and now - (R.healAt or -9) > 1.5 then L.farN, L.farHit = 0, true end -- it can be hit out there
 			if holdsMelee(target) then L.kMag = 0 end
@@ -93497,7 +93576,7 @@ local function hitHideBuild(ctx)
 		track(now, rt)
 		R.kill = not melee and (R.miss or 0) < (R.peek and 5 or 2) and R.onMe < 9 and allWalk(now) or nil
 		R.peek = R.kill and (threatOf(target) >= HEAVY or (R.tot or 0) >= SAFE and hp <= foeHp) or nil
-		R.over = R.kill and burst and now - (R.roofAt or -9) > 2 and (R.tot or 0) < 100 and OVER or nil
+		R.over = R.kill and burst and now - (R.roofAt or -9) > 2 and (R.tot or 0) < 100 and not R.near and OVER or nil
 		if R.over then R.peek = nil end
 		if R.kill then burst, way = false, 1 end
 		-- a burst gun that is not glued to us: showing up for a moment only ends tied, so shoot it from changing spots from the
@@ -93537,14 +93616,15 @@ local function hitHideBuild(ctx)
 			R.go = math.max(R.go, now)
 		end
 		if gun.reserve > 0 then L.hadMore = true end -- (some guns never have more than what is in them)
-		-- gone, and bullets sent while it is gone never landed on this one: do not waste any more
-		local gone = ((L.farN or 0) >= (melee and FAR_KNIFE or FAR_WASTE) or not melee and not L.farHit and rt < FAR_OPEN) and R.farAt ~= nil and now - R.farAt > FAR_WAIT
+		-- gone, and bullets sent while it is gone never landed on this one: do not waste any more. With Shotgun, Shorty and
+		-- Sniper none at all: out there about 1 in 80 lands, and a new magazine takes seconds
+		local gone = ((L.farN or 0) >= (melee and FAR_KNIFE or FAR_WASTE) or not melee and not L.farHit and rt < FAR_OPEN or R.near and gun.far) and R.farAt ~= nil and now - R.farAt > FAR_WAIT
 			and not R.fly and not (ahead < 0 and rt > LAST_TRY + 15)
 		if gone and V ~= nil then
 			V, R.spot, R.poke, R.go = nil, nil, nil, now
 		end
 		if reach and V ~= nil then R.visited = true end -- it came to us while we were out
-		R.club = not melee and reach and holdsClub(target) or nil
+		R.club = not melee and reach and not R.near and holdsClub(target) or nil
 		if R.club then R.kill, R.peek, R.over = nil, nil, nil end -- also one that just stands there
 		if V ~= nil and (V.club == true) ~= (R.club == true) then
 			V, R.spot, R.poke = nil, nil, nil
@@ -93553,7 +93633,7 @@ local function hitHideBuild(ctx)
 		-- One that jumps about shows up with its gun for less than a second, and what hits one of them never hits the
 		-- next (glued to its head: 9 of 9 visits against one, 0 of 7 against another; from high up the other way round).
 		-- So it is remembered which one lands on this one, and a visit that lands nothing goes on with the other at once.
-		local pop = not melee and not burst and reach and L.odd and not R.kill and not R.fly and not R.club and way ~= 3 and not healing(target)
+		local pop = not melee and not burst and not R.near and reach and L.odd and not R.kill and not R.fly and not R.club and way ~= 3 and not healing(target)
 		local P = L.pop
 		if pop and P == nil then
 			P = { A = 0, B = 0 }
@@ -93848,9 +93928,20 @@ local function hitHideBuild(ctx)
 
 		if V ~= nil then
 			if melee and not R.fly then R.act, R.actAt = R.stick and "stabBait" or "stabHop", now end
-			if V.dodge == "hide" then hide(root) else stand(root, V.stance, head, now) end
+			if V.dodge == "hide" or R.near and not V.dodge and not V.fly and not gun.far and cooling(gun, now) then hide(root) else stand(root, V.stance, head, now) end
 			M.State, M.Stance = V.finish and "finishing" or V.dodge ~= nil and "dodging a knife" or "attacking", V.stance
-			if gun.ammo > 0 and not V.dodge and (now - R.stoodAt >= (slow and HOLD or R.peek and 0.1 or 0)) and (not R.mv or V.stance ~= "B" or now - (R.spotAt or 0) >= 0.1) then
+			local fire = false
+			if gun.ammo <= 0 or V.dodge then
+				fire = false
+			elseif not R.near then
+				fire = (now - R.stoodAt >= (slow and HOLD or R.peek and 0.1 or 0)) and (not R.mv or V.stance ~= "B" or now - (R.spotAt or 0) >= 0.1)
+			elseif gun.far and not V.fly then
+				fire = R.stood ~= nil and now - R.stoodAt >= HOLD and ahead < 0 and rt > LAST_TRY + 15
+			else
+				-- (a shot into the spawn protection would only start the cooldown)
+				fire = R.stood ~= nil and not protected and now - R.stoodAt >= (R.stood == "C" and close.hold or HOLD) and closeDue(gun, now)
+			end
+			if fire then
 				V.fired = V.fired or now
 				if R.farAt ~= nil and now - R.farAt > FAR_WAIT then
 					L.farN = (L.farN or 0) + math.min(now - (R.fAt or -9), gun.cd) / gun.cd
@@ -93860,7 +93951,13 @@ local function hitHideBuild(ctx)
 					L.kMag = (L.kMag or 0) + math.min(now - (R.kAt or -9), gun.cd) / gun.cd / gun.max
 					R.kAt = now
 				end
-				sendShot(gun.id, head, V.stance == "B" and R.spot.Position or nil)
+				if R.stood == "C" then
+					sendShot(gun.id, close.part, nil, close.from)
+				else
+					local spot, from, part = nil, nil, nil
+					if R.near and not gun.far then spot, from, part = closeSpot(root) end -- (riding above a flyer)
+					sendShot(gun.id, part or head, R.stood == "B" and R.spot.Position or nil, from)
+				end
 			end
 		elseif rt < 3 and (protected or rt < start + 0.05) and not R.opened and now >= ctx.delayUntil() - 0.5 then
 			if R.watch or R.wait or R.kill or rt < 0.8 and not melee and not L.odd and not L.glu then hide(root) elseif R.fly then stand(root, "F", head, now) else stand(root, not R.stick and (R.mv or way ~= 3 and (L.OB > L.OA or R.onMe >= 9)) and "B" or "A", head, now) end
@@ -93875,6 +93972,23 @@ local function hitHideBuild(ctx)
 	end
 
 	local running, lastErr = false, nil
+	-- every 5 s one line in the session log: what ROKE did, how often it shot and what the enemy lost
+	local note = { at = 0, shots = 0, hits = 0, dealt = 0, why = {} }
+	local function writeNote()
+		local now = os.clock()
+		local what = tostring(M.State) .. (M.State == "attacking" and ":" .. tostring(R ~= nil and R.stood or "away") or "")
+		note.why[what] = (note.why[what] or 0) + 1
+		if now - note.at < 5 then return end
+		local parts = {}
+		for k, v in note.why do parts[#parts + 1] = k .. "=" .. v end
+		table.sort(parts)
+		if K.Log and note.at > 0 then
+			K.Log("rage", string.format("5s: style=ROKE gun=%s [%s] requests=%d | enemy lost hp %d times, %.0f in all | target at %.0f studs | %s",
+				tostring(M.Gun), table.concat(parts, " "), M.Shots - note.shots, (M.Hits or 0) - note.hits, (M.Dealt or 0) - note.dealt, M.Dist or -1, tostring(M.Mode)))
+		end
+		note.at, note.shots, note.hits, note.dealt = now, M.Shots, M.Hits or 0, M.Dealt or 0
+		table.clear(note.why)
+	end
 	local beat = RunService.Heartbeat:Connect(LPH_NO_VIRTUALIZE(function()
 		pcall(function()
 			local d = ctx.duel()
@@ -93913,6 +94027,7 @@ local function hitHideBuild(ctx)
 				M.Error = tostring(err)
 				warn("[LxY] ROKE: " .. tostring(err))
 			end
+			pcall(writeNote)
 		else
 			running = false
 			pcall(letGo, (body(lp)))
@@ -93984,6 +94099,13 @@ return fighterRemotes.UpdateState
 end,
 realCrouch = function()
 return rawget(K.Controller("MechanicsController"), "IsCrouching") == true
+end,
+-- our place, the shot origin, the hitbox, where that is, how long to stand there before the shot
+closeStand = function(player, item, ourPart, crouching)
+local state = K.TargetHudFighters.EnemyByPlayer[player]
+local hitscan = tbl17.jD()
+local spot, from, part, position = hitscan.CloseStand({ FighterState = state, AliveState = state.Character.State }, item, ourPart, crouching)
+return spot, from, part, position, hitscan.ClosePreHold()
 end,
 })
 tbl17.cache.HITHIDE = { c = module }
