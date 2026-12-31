@@ -13864,7 +13864,7 @@ do
         ["dodging a knife"] = "躲刀中",
         ["finishing"] = "補刀中",
         ["reloading"] = "換彈中",
-        ["healing"] = "補血中",
+        ["out of ammo"] = "沒子彈,請手動換彈",
         ["ahead, hiding"] = "領先,躲著",
         ["tied, hiding"] = "平手,躲著",
         ["hiding"] = "躲著",
@@ -87251,7 +87251,7 @@ end
 
 return { getAction = function(arg)
 local weapons = v115.Data.Ragebot.Weapons
-local onEmpty = isRoke() and "SwapOrReload" or weapons.OnEmpty
+local onEmpty = isRoke() and "Swap" or weapons.OnEmpty -- (ROKE: no automatic reload, see below)
 local priority = isRoke() and ROKE_ORDER or weapons.Priority
 local huge = math.huge
 local huge2 = math.huge
@@ -87288,7 +87288,7 @@ ueKnife = v118
 end
 
 if v118.__type == "Gun" and v118:GetAmmo() == 0 then
-if not (v118:GetAmmoReserve() <= 0) then
+if not (v118:GetAmmoReserve() <= 0) and not isRoke() then
 if huge3 < huge2 then
 if onEmpty == "Reload" then
 v116 = v118
@@ -92830,8 +92830,6 @@ local function hitHideBuild(ctx)
 	local PEEK_REST = 0.35     -- s away between two of them (about, never the same)
 	local OVER = 60            -- a shotgun's pellets scatter: ride along this far above its head and stay; a roof in between
 	--                            (nothing lands) = back to showing up on its head for a moment
-	-- reload request -> the server accepts shots again, measured (ammo shows full earlier)
-	local READY = { ["Assault Rifle"] = 3.15, Shotgun = 5.6, Sniper = 3.85 }
 
 	local Players = game:GetService("Players")
 	local RunService = game:GetService("RunService")
@@ -92883,10 +92881,6 @@ local function hitHideBuild(ctx)
 		end
 		fireServer(ctx.remote(), id, ctx.enum("StartShooting"), { ["\1"] = { ["\0"] = a, ["\1"] = b, ["\2"] = head, ["\3"] = E3 }, ["\2"] = true }, nil)
 		M.Shots = M.Shots + 1
-	end
-	local function sendReload(id)
-		local word = ctx.enum("Reload")
-		fireServer(ctx.remote(), id, ctx.enum("StartReloading"), { ["\1"] = word, ["\2"] = word }, nil)
 	end
 	-- The server must keep seeing us crouched: a crouching target takes body hits (12) from the kh style, a standing one
 	-- head hits (15), which turns 34:12 into 0:5 (private server rounds of 2026-12-27). The game sends the real value
@@ -93074,74 +93068,11 @@ local function hitHideBuild(ctx)
 	-- Is this style the one that should play right now? In a match with a gun in hand that still has bullets; anything
 	-- else (knife, empty gun, no match) is left to the picked Ragebot Style. Asked several times a frame, so it is cached.
 	local wanted, wantedAt = false, -1
-	-- healing ourselves: stay hidden meanwhile (a step without a gun in hand only hides)
+	-- the user heals with the Medkit: stay hidden meanwhile (a step without a gun in hand only hides). ROKE never takes it
+	-- out by itself (removed 2026-12-31, kairolab)
 	local function medkitInHand()
 		local ok, v = pcall(function() return ctx.fighter().EquippedItem.Name == "Medkit" end)
 		return ok and v == true
-	end
-	-- heal by ourselves while hidden, through the game's own item code (one Medkit use per 90 s, so about once a round)
-	M.AutoHeal, M.Heals = true, 0
-	local HEAL_MISS = 45       -- this much HP gone: use it as soon as nobody hits us (it gives 70 back in 6 s)
-	local HEAL_LATE = 60       -- s into the round: use it for less than that too ...
-	local HEAL_END = 78        -- ... and from here on only the quick one (25 HP at once), the long one would come too late
-	local H = nil              -- the heal in progress: { item, back, kind, at, used, hp }
-	local function itemIn(name)
-		local f = ctx.fighter()
-		for i, item in rawget(f, "Items") or f.Items do
-			if item.Name == name then return item, i end
-		end
-		return nil
-	end
-	local function take(item)
-		local f = ctx.fighter()
-		local i = table.find(rawget(f, "Items") or f.Items, item)
-		if i ~= nil then f:EquipItem(i) end
-	end
-	local function healEnd(ok)
-		local h = H
-		H = nil
-		if h == nil then return end
-		if ok then M.Heals = M.Heals + 1 else h.round.healFail = (h.round.healFail or 0) + 1 end
-		-- the gun comes back, unless the user took something else out in the meantime
-		pcall(function()
-			local hand = ctx.fighter().EquippedItem
-			if hand == nil or hand == h.item then take(h.back) end
-		end)
-		h.round.go = math.max(h.round.go or 0, os.clock() + (h.draw or 0.5) + 0.1)
-	end
-	local function healStart(round, gun, hum, kind, now)
-		local item = itemIn("Medkit")
-		if item == nil or tick() < (item._use_cooldown or 0) then return false end
-		H = { item = item, back = gun.item, kind = kind, at = now, hp = hum.Health, round = round,
-			draw = tonumber(gun.item.Info.EquipCooldown) or 0.5 }
-		take(item)
-		return true
-	end
-	local function healStep(now, hum)
-		local h = H
-		local f = ctx.fighter()
-		local hand = f.EquippedItem
-		if hum == nil or hum.Health <= 0 then healEnd(false) return end
-		if hand ~= h.item then
-			if h.held or now - h.at > 1 then healEnd(false) end
-			return
-		end
-		h.held = true
-		if h.used == nil then
-			if hum.Health >= hum.MaxHealth or now - h.at > 3 then
-				healEnd(false)
-			elseif not h.item:IsEquipping() then
-				h.used, h.hp = now, hum.Health
-				f:Input(h.kind == "Long" and "StartShooting" or "StartAiming")
-			end
-			return
-		end
-		local takes = tonumber(h.item.Info[h.kind .. "ActionTimestamp"]) or 6
-		if (h.item._use_cooldown or 0) > tick() + 5 or hum.Health >= h.hp + 10 then
-			healEnd(true)
-		elseif now - h.used > takes + 1.5 or now - h.used > 0.3 and now - h.used < takes - 0.3 and h.item._is_using == false then
-			healEnd(false)
-		end
 	end
 	function M.Wanted()
 		if closed or ctx.enabled() ~= true then return false end
@@ -93169,7 +93100,6 @@ local function hitHideBuild(ctx)
 	local R = nil                 -- this round
 	local roundAt, roundSt = nil, nil -- when the round being played started, also seen while something else plays
 	local V = nil                 -- the visit in progress
-	local reloadAt, reloadItem = -99, nil
 
 	local function scores(p)
 		local L = memory[p]
@@ -93424,7 +93354,7 @@ local function hitHideBuild(ctx)
 		if gun == nil or gun == false or head == nil then
 			hide(root)
 			if foeHum ~= nil then foeHeals(target, foeHum, now) end
-			M.State = H ~= nil and "healing" or "hiding"
+			M.State = "hiding"
 			return
 		end
 
@@ -93785,48 +93715,17 @@ local function hitHideBuild(ctx)
 			L[k.key] = 0.5 * (L[k.key] or 0) + 0.5 * ((d <= 0 and g <= 0) and -0.1 or (d - g) / 60)
 		end
 
-		-- reloading: the time until the server takes shots again is known for some guns, read off the game for the rest
-		local ready = true
-		if reloadItem == gun.id then
-			local wait = READY[gun.name]
-			if wait ~= nil then
-				ready = now - reloadAt >= wait
-			else
-				local left = 0
-				pcall(function() left = (gun.item._reload_cooldown or 0) - tick() end)
-				ready = now - reloadAt >= 0.6 and not (left > 0)
-			end
-		end
+		-- ROKE never reloads by itself (removed 2026-12-31, kairolab): the user does. While that runs stay hidden, then go on
+		local okReload, busy = pcall(ctx.reloading, gun.item)
+		local ready = not (okReload and busy == true)
+		if not ready and V ~= nil then leave() end
 		local start = OPEN - early + (R.hop and 0.2 or R.wait and LATE or 0)
 		local inWindow = protectedFor ~= nil and early > 0 and rt >= protectedFor - early and rt < protectedFor + 0.1
-		if H == nil and V == nil and M.AutoHeal and ready and not protected and rt > 1.5 and now - R.hurtAt > 0.5 and (R.healFail or 0) < 2 then
-			local miss = (hum.MaxHealth or 150) - hp
-			if miss >= (R.kill and 75 or HEAL_MISS) or rt >= HEAL_LATE and miss >= 10 then
-				pcall(healStart, R, gun, hum, (rt >= HEAL_END or miss <= 25) and "Quick" or "Long", now)
-				if R == nil then return end -- (taking the Medkit out can wait for the server: the round may be over by now)
-			end
-		end
-		if H ~= nil then
-			hide(root)
-			M.State = "healing"
-			return
-		end
-		if V == nil and (gone or mending) and ready and gun.reserve > 0 and gun.ammo < gun.max * 0.9 and rt > 1.5 then
-			reloadAt, reloadItem = now, gun.id
-			sendReload(gun.id)
-			M.State = "reloading"
-			ready = false
-		end
 		if R.club then
 			local C = L.club
 			if C == nil then
 				C = { i = 1, fails = 0, hurt = 0, hits = {}, shots = {} }
 				L.club, M.Club = C, C
-			end
-			if V == nil and ready and gun.ammo < math.min(8, gun.max) and gun.reserve > 0 then
-				reloadAt, reloadItem = now, gun.id
-				sendReload(gun.id)
-				ready = false
 			end
 			if V == nil and not mending and ready and gun.ammo > 0 and not protected and rt >= OPEN and now >= R.go
 				and now >= (C.rest or 0) and now >= ctx.delayUntil() and ahead <= 0 then
@@ -93865,7 +93764,7 @@ local function hitHideBuild(ctx)
 				end
 			else
 				hide(root)
-				M.State = not ready and "reloading" or rt < OPEN and "getting ready" or ahead > 0 and "ahead, hiding" or "hiding"
+				M.State = not ready and "reloading" or gun.ammo <= 0 and "out of ammo" or rt < OPEN and "getting ready" or ahead > 0 and "ahead, hiding" or "hiding"
 			end
 			return
 		end
@@ -93877,17 +93776,10 @@ local function hitHideBuild(ctx)
 				R.miss = foeHp < R.missAt and 0 or (R.miss or 0) + 1
 				R.missAt = nil
 			end
-			local low = need and (slow and 1 or gun.max * 0.45) or gun.max
 			if need and ahead == 0 and rt > 3 and not R.kill and not R.fly and L.hadMore and gun.reserve == 0 and gun.ammo <= gun.max then
 				hide(root) -- tied on the last magazine: keep it for when it leads
 				M.State = "tied, hiding"
 				return
-			elseif gun.ammo < low and gun.reserve > 0 then
-				if reloadItem ~= gun.id or now - reloadAt > (READY[gun.name] and math.max(4.5, READY[gun.name] + 1) or 1.5) then
-					reloadAt, reloadItem = now, gun.id
-					sendReload(gun.id)
-				end
-				M.State = "reloading"
 			elseif R.fly and need and gun.ammo > 0 then
 				R.played = true
 				V = { fly = true, stance = "F", since = now, dealt = 0, sdealt = 0, staken = 0, switches = 0 }
@@ -93965,9 +93857,7 @@ local function hitHideBuild(ctx)
 		else
 			R.opened = true
 			hide(root)
-			if M.State ~= "reloading" or ready then
-				M.State = not ready and "reloading" or ahead > 0 and "ahead, hiding" or "hiding"
-			end
+			M.State = not ready and "reloading" or gun.ammo <= 0 and "out of ammo" or ahead > 0 and "ahead, hiding" or "hiding"
 		end
 	end
 
@@ -94001,17 +93891,6 @@ local function hitHideBuild(ctx)
 			M.Seen = true
 		end)
 		local on = ctx.active() == true
-		if H ~= nil then
-			local id = getId()
-			setId(8)
-			if not on or roundSt ~= "RoundStarted" then
-				healEnd(false)
-			else
-				local _, hum = body(lp)
-				if not pcall(healStep, os.clock(), hum) then healEnd(false) end
-			end
-			setId(id)
-		end
 		if not on and not running then return end
 		local id = getId()
 		setId(8)
@@ -94099,6 +93978,13 @@ return fighterRemotes.UpdateState
 end,
 realCrouch = function()
 return rawget(K.Controller("MechanicsController"), "IsCrouching") == true
+end,
+-- is the user reloading this gun? (one that loads shell by shell is done when the last shell is in)
+reloading = function(item)
+if (tonumber(item._reload_cooldown) or 0) > tick() then
+return true
+end
+return tbl17.ueS().SegmentedReloading({ Info = item.Info, Inner = item, GetAmmo = function() return item.Data.Ammo end })
 end,
 -- our place, the shot origin, the hitbox, where that is, how long to stand there before the shot
 closeStand = function(player, item, ourPart, crouching)
