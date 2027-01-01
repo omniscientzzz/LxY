@@ -14333,7 +14333,7 @@ do
         ["Hacker detector is not ready"] = "外掛偵測還沒準備好",
         ["Ragebot Style"] = "暴力自瞄模式",
         ["ROKE"] = "洛克",
-        ["ROKE: beats other ragebots by HP. Hits first in the opening, then hides far away as soon as your team is ahead on HP and only comes back when it is not. It plays in a match with a loaded gun in your hand; with anything else kh plays. Tested with the Assault Rifle in 1v1. KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it. Lilac Counter: for an enemy who lives in the void and only comes out to shoot. Sticks to him without shooting, fires everything the moment he comes out, then hides again. Nothing to set: it starts with very short visits, stays a little longer while he does not answer and leaves earlier after a hit, separately for each enemy. Uses the gun in your hand (not the knife) and reloads it by itself. ROKE Counter: for an enemy who plays ROKE. Stands still where you are, shoots the moment he shows up and hides as soon as your team leads on HP. Uses the gun in your hand: Sniper, Shotgun and Shorty work best. A line above the status text tells you which of your guns is best against his."] = "洛克:靠血量贏其他暴力自瞄。開場先搶血,我方血量一領先就躲到很遠的地方,沒領先才回來打。只在對戰中、手上拿著有子彈的槍時才作用,其他時候用 kh 打。目前只用突擊步槍 1v1 實測過。KH:Kicia 自己的暴力自瞄。UE:Unnamed Enhancements 的暴力自瞄(虛空閃現、背刺、用槍和輕攻擊),選 UE 會隱藏 KH 的設定。自動:先用 KH 模式,等外掛偵測抓到有人開外掛,就把這裡切到 FW UE 並一直保持。謹慎:LY Hub 自己的暴力自瞄的謹慎模式(自己選目標、傳送攻擊、閃避和換彈),「謹慎設定」、「武器策略」和「目標面板」對它有效。Lilac 反制:專門對付一直待在虛空、只有開槍時才出來的敵人。先貼著他但不開槍,他一出來就全部打出去,然後馬上躲開。不用設定:先用很短的時間引誘,他不理就慢慢加長,被打中就提早離開,每個敵人分開記。用你手上的槍(不用刀),會自己換彈。ROKE 反制:專門對付用 ROKE 的敵人。站在你原本的位置等他來,他一出現就開槍,血量一領先就躲起來。用你手上的槍:Sniper、Shotgun、Shorty 最好用;狀態文字上方會提示你的哪把槍最適合打他。",
+        ["ROKE: beats other ragebots by HP. Hits first in the opening, then hides far away as soon as your team is ahead on HP and only comes back when it is not. It plays in a match with a loaded gun in your hand; with anything else kh plays. Tested with the Assault Rifle in 1v1. KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it. Lilac Counter: for an enemy who lives in the void and only comes out to shoot. Sticks to him without shooting, fires everything the moment he comes out, then hides again. Nothing to set: it starts with very short visits, stays a little longer while he does not answer and leaves earlier after a hit, separately for each enemy. Uses the gun in your hand (not the knife) and reloads it by itself. An enemy who walks in the map gets one short visit at a time, from above and out of reach while he holds a melee weapon. For one who keeps coming to you with a weak weapon it waits in the map and shoots when he comes. ROKE Counter: for an enemy who plays ROKE. Stands still where you are, shoots the moment he shows up and hides as soon as your team leads on HP. Uses the gun in your hand: Sniper, Shotgun and Shorty work best. A line above the status text tells you which of your guns is best against his."] = "洛克:靠血量贏其他暴力自瞄。開場先搶血,我方血量一領先就躲到很遠的地方,沒領先才回來打。只在對戰中、手上拿著有子彈的槍時才作用,其他時候用 kh 打。目前只用突擊步槍 1v1 實測過。KH:Kicia 自己的暴力自瞄。UE:Unnamed Enhancements 的暴力自瞄(虛空閃現、背刺、用槍和輕攻擊),選 UE 會隱藏 KH 的設定。自動:先用 KH 模式,等外掛偵測抓到有人開外掛,就把這裡切到 FW UE 並一直保持。謹慎:LY Hub 自己的暴力自瞄的謹慎模式(自己選目標、傳送攻擊、閃避和換彈),「謹慎設定」、「武器策略」和「目標面板」對它有效。Lilac 反制:專門對付一直待在虛空、只有開槍時才出來的敵人。先貼著他但不開槍,他一出來就全部打出去,然後馬上躲開。不用設定:先用很短的時間引誘,他不理就慢慢加長,被打中就提早離開,每個敵人分開記。用你手上的槍(不用刀),會自己換彈。在地圖裡走動的敵人:一次只去一下,他拿刀時停在他碰不到的上方打。一直來貼著你、武器傷害又低的敵人:在地圖裡等他來再開槍。ROKE 反制:專門對付用 ROKE 的敵人。站在你原本的位置等他來,他一出現就開槍,血量一領先就躲起來。用你手上的槍:Sniper、Shotgun、Shorty 最好用;狀態文字上方會提示你的哪把槍最適合打他。",
         ["Round Start Delay"] = "回合開始延遲",
         ["At the start of a round, hide in the void for a random 1-6 s first, then start attacking. Applies to every Ragebot Style."] = "每回合開始時,先躲在虛空隨機 1~6 秒再開始攻擊。所有暴力自瞄模式都有效。",
         ["Target Order"] = "目標順序",
@@ -14364,6 +14364,7 @@ do
         ["kill zone"] = "避開秒殺區",
         ["gun not ready"] = "槍還沒好",
         ["luring"] = "引誘中",
+        ["waiting for him here"] = "原地等他來",
         ["waiting for his shot"] = "等他開槍",
         ["shooting"] = "開槍",
         ["hidden"] = "躲著",
@@ -14434,7 +14435,7 @@ do
         ["holding fire"] = "停火中",
         ["random void"] = "隨機虛空",
         ["waiting for a target"] = "等待目標",
-        ["reloading in the void"] = "在虛空換彈",
+        ["hits and hides"] = "打了就躲",
         ["at his target"] = "貼著目標",
         ["above his target"] = "在目標上方",
         ["below his target"] = "在目標下方",
@@ -80905,7 +80906,7 @@ return ie.c
 end
 end
 do -- ih
-local function fn35() tbl17 .aE();local cfgd= tbl17 .bG();local I= tbl17 .h6();local function l(W)I(W,"Enable Ragebot",{"Always","Toggle","Hold"},{"Ragebot"},true);local style=W:AddDropdown({Label="Ragebot Style",Tooltip="ROKE: beats other ragebots by HP. Hits first in the opening, then hides far away as soon as your team is ahead on HP and only comes back when it is not. It plays in a match with a loaded gun in your hand; with anything else kh plays. Tested with the Assault Rifle in 1v1. KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it. Lilac Counter: for an enemy who lives in the void and only comes out to shoot. Sticks to him without shooting, fires everything the moment he comes out, then hides again. Nothing to set: it starts with very short visits, stays a little longer while he does not answer and leaves earlier after a hit, separately for each enemy. Uses the gun in your hand (not the knife) and reloads it by itself. ROKE Counter: for an enemy who plays ROKE. Stands still where you are, shoots the moment he shows up and hides as soon as your team leads on HP. Uses the gun in your hand: Sniper, Shotgun and Shorty work best. A line above the status text tells you which of your guns is best against his.",Options={"Original","Counter","RokeCounter","UE","k8x","k8xPlus","Careful","Mantis","gugugaga","FWUE","HitHide"},Labels={HitHide="ROKE",Counter="Lilac Counter",RokeCounter="ROKE Counter",Original="KH",UE="UE",k8x="k8x",k8xPlus="k8x+",Careful="Careful",Mantis="Mantis",gugugaga="gugugaga",FWUE="FW UE trash kh"},Config={"Ragebot","KnifeMode"}});W:AddToggle({Label="Round Start Delay",Tooltip="At the start of a round, hide in the void for a random 1-6 s first, then start attacking. Applies to every Ragebot Style.",Config={"Ragebot","StartDelay"}});W:AddDropdown({Label="Target Order",Tooltip="Hackers first: shoot players the Hacker Detector flagged before everyone else. Legit first: shoot unflagged players first; flagged hackers only once no legit target is left. Off: normal priority.",Options={"Off","HackersFirst","LegitFirst"},Labels={HackersFirst="Hackers first",LegitFirst="Legit first"},Config={"Ragebot","TargetOrder"}});do local plrs=(cloneref or function(x)return x;end)(game:GetService("Players"));local function isEnemyPlayer(p)local lp=plrs.LocalPlayer;if not lp or p==lp then return false;end;local myEnv=lp:GetAttribute("EnvironmentID");if myEnv~=nil and p:GetAttribute("EnvironmentID")~=myEnv then return false;end;local myId,theirId=lp:GetAttribute("TeamID"),p:GetAttribute("TeamID");if myId~=nil and theirId~=nil then return myId~=theirId;end;local lt,pt=lp.Team,p.Team;return not(lt and pt and lt==pt);end;local function getPlayerOpts()local opts={"All"};local names={};for _,p in ipairs(plrs:GetPlayers())do if isEnemyPlayer(p)then table.insert(names,p.Name);end;end;table.sort(names);for _,n in ipairs(names)do table.insert(opts,n);end;return opts;end;local tpDrop=W:AddDropdown({Label="Target Player",Tooltip="Focus a specific enemy player by name across all Ragebot styles (falls back to normal targeting if they are dead or not an enemy).",Options=getPlayerOpts(),Labels={All="All (Auto)"},Search=true,Config={"Ragebot","TargetPlayer"}});local function refreshPlayers()local opts=getPlayerOpts();tpDrop:SetOptions(opts);if tpDrop.Value~="All"and not table.find(opts,tpDrop.Value)then tpDrop:Set("All",true);end;end;local function watchPlayer(p)tpDrop:Connect(p:GetAttributeChangedSignal("TeamID"),refreshPlayers);tpDrop:Connect(p:GetAttributeChangedSignal("EnvironmentID"),refreshPlayers);tpDrop:Connect(p:GetPropertyChangedSignal("Team"),refreshPlayers);end;for _,p in ipairs(plrs:GetPlayers())do watchPlayer(p);end;tpDrop:Connect(plrs.PlayerAdded,function(p)watchPlayer(p);refreshPlayers();end);tpDrop:Connect(plrs.PlayerRemoving,function()task.defer(refreshPlayers);end);end;local evadeRow=W:AddToggle({Label="Evade When Target Hacking",Tooltip="Hold fire completely while a flagged enemy hacker is alive AND your team's total HP (you included) is above the enemy team's total HP: no target is picked (only evasion runs), so the round can run out on HP. Attacks again once your team drops to their total or the hacker is gone.",Config={"Ragebot","EvadeWhenHacking"}});local hpRow=W:AddToggle({Label="ROKE HP Check",Tooltip="ROKE only. On: go and hide as soon as your team is ahead on HP, come back when it is not. Off: keep attacking whatever the HP is.",Config={"Ragebot","RokeHpCheck"}});W:AddButton({Label="Clear Hacker Tags",OnClick=function()local d=K.HackerDetector;local ok,n=pcall(function()return d and d:ClearTags() or nil;end);local text=(not ok or n==nil) and "Hacker detector is not ready" or string.format("Cleared %d hacker tag(s)",n);pcall(function()tbl17.aB().get():Notify(text);end);end});return style,evadeRow,hpRow;end;local function kf(W)W:AddToggle({Label="Detect Knife",Config={"Ragebot","DetectKnife"}});W:AddToggle({Label="Counter gugugaga",Tooltip="In KH mode, detect high-altitude gugugaga/flying melee users (Y >= 500,000), ignore Detect Knife evasion against them, and lock on with gun fire.",Config={"Ragebot","CounterGugugaga"}});W:AddSlider({Label="Shoot Frames",Min=1,Max=5,Config={"Ragebot","ShootFrames"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function cf(W)W:AddToggle({Label="Evade Between Shots",Tooltip="Slow weapons (shotgun, sniper, knife): evade in the gaps instead of standing on the target",Config={"Ragebot","Careful","EvadeBetweenShots"}});W:AddToggle({Label="Attack After Enemy",Tooltip="Only attack an enemy right after it fired or swung, or while its weapon cools down or reloads: go to it, shoot as much as fits and go back to the void just before its weapon can fire again. Weapons with a cooldown under the attack prep (rifles, SMGs, pistols) are only answered on the last shot of the magazine.",Config={"Ragebot","Careful","RetaliateOnly"}});W:AddToggle({Label="Idle Attack",Tooltip="An enemy that has not fired for the Idle Time is attacked normally. When it fires, Attack After Enemy / Hit And Run take over again.",Config={"Ragebot","Careful","IdleAttack"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function uf(W)W:AddToggle({Label="Never Void",Tooltip="Never hide in the void (UE style): no hide phase, and none while reloading, swapping, without a target or between knife stabs. You stay where you are.",Config={"Ragebot","UE","NoVoid"}});W:AddToggle({Label="Backstab Cooldown 0.8",Tooltip="On: the time between two backstabs is HeavyAttackCooldown x 0.8. Off: UE's own x 0.75.",Config={"Ragebot","UE","KnifeCooldown08"}});W:AddSlider({Label="Stay After Stab",Tooltip="how long the backstab stays next to the target after the stab. Too short and the server drops the hit. 0 = leave at once, like the original UE.",Min=0,Max=0.5,Step=0.01,Suffix="s",Config={"Ragebot","UE","KnifeHold"}});W:AddToggle({Label="Void Spam",Tooltip="Hide in the void between attack bursts (UE void spam). Used by the gun and the light attack, not by the backstab.",Config={"Ragebot","UE","VoidSpam"}});W:AddSlider({Label="Void Spam Attack",Tooltip="the amount of time attacking before hiding again (UE adds 0.1 s on top)",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","AttackTime"}});W:AddSlider({Label="Void Spam Hide",Tooltip="how long it stays in void for",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","HideTime"}});W:AddSlider({Label="Shoot Attempts",Tooltip="how many times it will try to fire your weapon (UE: ragebot_shoot_attempts)",Min=1,Max=2,Step=1,Config={"Ragebot","UE","ShootAttempts"}});W:AddDropdown({Label="Knife Attack",Tooltip="Heavy Backstab = UE attack mode knife. Light Attack = UE attack mode melee (fast light attacks with the knife).",Options={"Heavy","Light"},Labels={Heavy="Heavy Backstab",Light="Light Attack"},Config={"Ragebot","UE","KnifeAttack"}});end;local function I(W)local N={"Primary","Secondary","Melee"};for P,P in N,nil,nil do W:AddToggle({Label=string.format("%s Enabled",tostring(P)),Config={"Ragebot","Weapons","Enabled",P}});end;W:AddOrderedList({Label="Weapon Priority",Items=N,Default=N,Config={"Ragebot","Weapons","Priority"}});W:AddDropdown({Label="On Empty",Options={"Reload","Swap","SwapOrReload"},Labels={SwapOrReload="Swap or Reload"},Config={"Ragebot","Weapons","OnEmpty"}});end;local function W(N,P)local a=N:AddGroup({Source=P,Option="ProjectileBreaker"});a:AddRangeSlider({Label="Forward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForward"}});a:AddSlider({Label="Forward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForwardFrequency"}});a:AddRangeSlider({Label="Upward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUp"}});a:AddSlider({Label="Upward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUpFrequency"}});a:AddSlider({Label="Reposition Interval (s)",Min=0.05,Max=2,Step=0.01,Config={"Ragebot","Evasion","ProjectileBreaker","RepositionInterval"}});a:AddToggle({Label="Fallback Character Origin",Config={"Ragebot","Evasion","ProjectileBreaker","FallbackAnchorFromCharacter"}});a:AddSlider({Label="Fallback Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackBaseRadius"}});a:AddSlider({Label="Fallback Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackRadiusRandomFactor"}});end;local function N(P)local a=P:AddDropdown({Label="Evasion Mode",Options={"Off","Random","Translocate","ProjectileBreaker"},Labels={ProjectileBreaker="Projectile Breaker"},Config={"Ragebot","Evasion","Mode"}});local e=P:AddGroup({Source=a,Option="Random"});e:AddToggle({Label="Character Origin",Config={"Ragebot","Evasion","Random","AnchorFromCharacter"}});e:AddSlider({Label="Base Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","Random","BaseRadius"}});e:AddSlider({Label="Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","Random","RadiusRandomFactor"}});P:AddGroup({Source=a,Option="Translocate"}):AddSlider({Label="Offset",Min=-5,Max=5,Step=0.1,Config={"Ragebot","Evasion","Translocate","Offset"}});W(P,a);end;local function H(P)P:AddToggle({Label="Target HUD",Config={"Ragebot","TargetHud","Enabled"}});P:AddToggle({Label="Always Show",Tooltip="Keep the card up: without a ragebot target it shows the nearest enemy.",Config={"Ragebot","TargetHud","AlwaysShow"}});P:AddToggle({Label="Enemy Mode",Tooltip="Shows which ragebot style the enemy uses and what it is doing right now, read from where he hides and how he attacks: KH, UE, Careful, Mantis, gugugaga, ROKE, Lilac. It changes when he changes his style. \"~\" = another script that behaves like that style, \"-\" = nothing seen.",Config={"Ragebot","TargetHud","EnemyMode"}});P:AddSlider({Label="Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","Scale"}});P:AddSlider({Label="Item Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","ItemScale"}});P:AddSlider({Label="Offset X (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosX"}});P:AddSlider({Label="Offset Y (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosY"}});end;local function k8xpf(W)W:AddSlider({Label="Attack Height",Tooltip="Height relative to enemy RootPart (default -5 = 5 studs below). Ignored when Avoid OOB is enabled.",Min=-60,Max=60,Step=0.5,Config={"Ragebot","K8xPlusHeight"}});end;local function oobf(W)W:AddToggle({Label="Avoid OOB",Tooltip="Automatically choose attack height and front/back to avoid touching OutOfBoundsParts (overrides Attack Height). Works on all styles except FW UE.",Config={"Ragebot","AvoidOOB"}});end;local function camvf(W)W:AddDropdown({Label="Camera Mode",Tooltip="Off: stay at original position. Godmode: follow in front of locked target with free mouse look. Freecam: follow your character TP position.",Options={"Off","Godmode","Freecam"},Labels={Off="Off",Godmode="Godmode",Freecam="Freecam"},Config={"Ragebot","CameraViewMode"}});end;return function(W)local style,evadeRow,hpRow=l(W:AddSection({Title="Activation",Side="left"}));local khSection=W:AddSection({Title="KH Settings",Side="left"});kf(khSection);local carefulSection=W:AddSection({Title="Careful Settings",Side="left"});cf(carefulSection);local k8xPlusSection=W:AddSection({Title="k8x+ Settings",Side="left"});k8xpf(k8xPlusSection);local oobSection=W:AddSection({Title="OOB Avoidance",Side="right"});oobf(oobSection);local camViewSection=W:AddSection({Title="Camera Mode",Side="right"});camvf(camViewSection);local ueSection=W:AddSection({Title="UE Settings",Side="left"});uf(ueSection);local weaponSection=W:AddSection({Title="Weapon Strategy",Side="left"});I(weaponSection);local evasionSection=W:AddSection({Title="Evasion",Side="right"});N(evasionSection);local hudSection=W:AddSection({Title="Target HUD",Side="right"});H(hudSection);local rokeCounterSection=W:AddSection({Title="ROKE Counter Settings",Side="left"});rokeCounterSection:AddDropdown({Label="When Ahead on HP",Tooltip="What to do once your team leads on HP. Auto: hides, except when you both hold a gun like the Shorty. Hide when ahead: always hides, the round ends on HP. Keep shooting: fights on and only hides when you are ahead and nearly dead.",Options={"Auto","Hide","Close"},Labels={Auto="Auto",Hide="Hide when ahead",Close="Keep shooting"},Config={"Ragebot","RokeCounter","Fight"}});rokeCounterSection:AddToggle({Label="Weapon Hint",Tooltip="Shows at the bottom of the screen which of your guns is best against the weapons he holds and carries: the one you have, the one to switch to, and a better one you own but did not bring. It never changes your gun.",Config={"Ragebot","RokeCounter","Hint"}});local claudeSection=W:AddSection({Title="Claude Recorder",Side="right"});claudeSection:AddToggle({Label="Claude Recorder",Tooltip="Records how the enemies move, attack and dodge, every hit and every round, for the Claude chat that writes the counters. The chat reads it while you play.",Config={"Ragebot","ClaudeRecorder"}});K.ClaudeLabels={Status=claudeSection:AddLabel({Label="Claude: recorder off"}),Message=claudeSection:AddLabel({Label="Claude: no message yet"})};local fwSection=W:AddSection({Title="FW UE Settings",Side="left"});fwSection:AddToggle({Label="FW Weapon Check",Tooltip="Hide only while the weapon window is open. Slow weapons: the shot / swing cooldown must have at least 0.6 s left. Fast weapons (cooldown up to 0.3 s): the magazine must be nearly empty. Nobody may be reloading, and an enemy starting to reload sends you back to the void. No time limit on the wait.",Config={"Ragebot","FWWeaponCheck"}});local function applyStyle()local picked=style.Value;local isUE=picked=="UE";local isK8xPlus=picked=="k8xPlus";local isK8x=picked=="k8x" or isK8xPlus;local isCareful=picked=="Careful";local isMantis=picked=="Mantis";local isGugu=picked=="gugugaga";local isEmpty=picked=="FWUE";local isRoke=picked=="HitHide";local isCounter=picked=="Counter" or picked=="RokeCounter";rokeCounterSection:SetVisible(picked=="RokeCounter");pcall(function()evadeRow:SetVisible(not isRoke);hpRow:SetVisible(isRoke);end);if not isGugu and type(K.GugugagaForceLand)=="function"then pcall(K.GugugagaForceLand);end;khSection:SetVisible(not isCounter and not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);evasionSection:SetVisible(not isCounter and not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);ueSection:SetVisible(isUE);carefulSection:SetVisible(isCareful);weaponSection:SetVisible(not isCounter and not isRoke and not isEmpty and not isK8x and not isMantis and not isGugu);hudSection:SetVisible(not isEmpty and not isMantis);fwSection:SetVisible(picked=="FWUE");k8xPlusSection:SetVisible(isK8xPlus);oobSection:SetVisible(not isCounter and not isEmpty and not isMantis and not isGugu);end;applyStyle();pcall(function()style.ValueChanged:Connect(applyStyle);end);end;end
+local function fn35() tbl17 .aE();local cfgd= tbl17 .bG();local I= tbl17 .h6();local function l(W)I(W,"Enable Ragebot",{"Always","Toggle","Hold"},{"Ragebot"},true);local style=W:AddDropdown({Label="Ragebot Style",Tooltip="ROKE: beats other ragebots by HP. Hits first in the opening, then hides far away as soon as your team is ahead on HP and only comes back when it is not. It plays in a match with a loaded gun in your hand; with anything else kh plays. Tested with the Assault Rifle in 1v1. KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it. Lilac Counter: for an enemy who lives in the void and only comes out to shoot. Sticks to him without shooting, fires everything the moment he comes out, then hides again. Nothing to set: it starts with very short visits, stays a little longer while he does not answer and leaves earlier after a hit, separately for each enemy. Uses the gun in your hand (not the knife) and reloads it by itself. An enemy who walks in the map gets one short visit at a time, from above and out of reach while he holds a melee weapon. For one who keeps coming to you with a weak weapon it waits in the map and shoots when he comes. ROKE Counter: for an enemy who plays ROKE. Stands still where you are, shoots the moment he shows up and hides as soon as your team leads on HP. Uses the gun in your hand: Sniper, Shotgun and Shorty work best. A line above the status text tells you which of your guns is best against his.",Options={"Original","Counter","RokeCounter","UE","k8x","k8xPlus","Careful","Mantis","gugugaga","FWUE","HitHide"},Labels={HitHide="ROKE",Counter="Lilac Counter",RokeCounter="ROKE Counter",Original="KH",UE="UE",k8x="k8x",k8xPlus="k8x+",Careful="Careful",Mantis="Mantis",gugugaga="gugugaga",FWUE="FW UE trash kh"},Config={"Ragebot","KnifeMode"}});W:AddToggle({Label="Round Start Delay",Tooltip="At the start of a round, hide in the void for a random 1-6 s first, then start attacking. Applies to every Ragebot Style.",Config={"Ragebot","StartDelay"}});W:AddDropdown({Label="Target Order",Tooltip="Hackers first: shoot players the Hacker Detector flagged before everyone else. Legit first: shoot unflagged players first; flagged hackers only once no legit target is left. Off: normal priority.",Options={"Off","HackersFirst","LegitFirst"},Labels={HackersFirst="Hackers first",LegitFirst="Legit first"},Config={"Ragebot","TargetOrder"}});do local plrs=(cloneref or function(x)return x;end)(game:GetService("Players"));local function isEnemyPlayer(p)local lp=plrs.LocalPlayer;if not lp or p==lp then return false;end;local myEnv=lp:GetAttribute("EnvironmentID");if myEnv~=nil and p:GetAttribute("EnvironmentID")~=myEnv then return false;end;local myId,theirId=lp:GetAttribute("TeamID"),p:GetAttribute("TeamID");if myId~=nil and theirId~=nil then return myId~=theirId;end;local lt,pt=lp.Team,p.Team;return not(lt and pt and lt==pt);end;local function getPlayerOpts()local opts={"All"};local names={};for _,p in ipairs(plrs:GetPlayers())do if isEnemyPlayer(p)then table.insert(names,p.Name);end;end;table.sort(names);for _,n in ipairs(names)do table.insert(opts,n);end;return opts;end;local tpDrop=W:AddDropdown({Label="Target Player",Tooltip="Focus a specific enemy player by name across all Ragebot styles (falls back to normal targeting if they are dead or not an enemy).",Options=getPlayerOpts(),Labels={All="All (Auto)"},Search=true,Config={"Ragebot","TargetPlayer"}});local function refreshPlayers()local opts=getPlayerOpts();tpDrop:SetOptions(opts);if tpDrop.Value~="All"and not table.find(opts,tpDrop.Value)then tpDrop:Set("All",true);end;end;local function watchPlayer(p)tpDrop:Connect(p:GetAttributeChangedSignal("TeamID"),refreshPlayers);tpDrop:Connect(p:GetAttributeChangedSignal("EnvironmentID"),refreshPlayers);tpDrop:Connect(p:GetPropertyChangedSignal("Team"),refreshPlayers);end;for _,p in ipairs(plrs:GetPlayers())do watchPlayer(p);end;tpDrop:Connect(plrs.PlayerAdded,function(p)watchPlayer(p);refreshPlayers();end);tpDrop:Connect(plrs.PlayerRemoving,function()task.defer(refreshPlayers);end);end;local evadeRow=W:AddToggle({Label="Evade When Target Hacking",Tooltip="Hold fire completely while a flagged enemy hacker is alive AND your team's total HP (you included) is above the enemy team's total HP: no target is picked (only evasion runs), so the round can run out on HP. Attacks again once your team drops to their total or the hacker is gone.",Config={"Ragebot","EvadeWhenHacking"}});local hpRow=W:AddToggle({Label="ROKE HP Check",Tooltip="ROKE only. On: go and hide as soon as your team is ahead on HP, come back when it is not. Off: keep attacking whatever the HP is.",Config={"Ragebot","RokeHpCheck"}});W:AddButton({Label="Clear Hacker Tags",OnClick=function()local d=K.HackerDetector;local ok,n=pcall(function()return d and d:ClearTags() or nil;end);local text=(not ok or n==nil) and "Hacker detector is not ready" or string.format("Cleared %d hacker tag(s)",n);pcall(function()tbl17.aB().get():Notify(text);end);end});return style,evadeRow,hpRow;end;local function kf(W)W:AddToggle({Label="Detect Knife",Config={"Ragebot","DetectKnife"}});W:AddToggle({Label="Counter gugugaga",Tooltip="In KH mode, detect high-altitude gugugaga/flying melee users (Y >= 500,000), ignore Detect Knife evasion against them, and lock on with gun fire.",Config={"Ragebot","CounterGugugaga"}});W:AddSlider({Label="Shoot Frames",Min=1,Max=5,Config={"Ragebot","ShootFrames"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function cf(W)W:AddToggle({Label="Evade Between Shots",Tooltip="Slow weapons (shotgun, sniper, knife): evade in the gaps instead of standing on the target",Config={"Ragebot","Careful","EvadeBetweenShots"}});W:AddToggle({Label="Attack After Enemy",Tooltip="Only attack an enemy right after it fired or swung, or while its weapon cools down or reloads: go to it, shoot as much as fits and go back to the void just before its weapon can fire again. Weapons with a cooldown under the attack prep (rifles, SMGs, pistols) are only answered on the last shot of the magazine.",Config={"Ragebot","Careful","RetaliateOnly"}});W:AddToggle({Label="Idle Attack",Tooltip="An enemy that has not fired for the Idle Time is attacked normally. When it fires, Attack After Enemy / Hit And Run take over again.",Config={"Ragebot","Careful","IdleAttack"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-60,Max=60,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function uf(W)W:AddToggle({Label="Never Void",Tooltip="Never hide in the void (UE style): no hide phase, and none while reloading, swapping, without a target or between knife stabs. You stay where you are.",Config={"Ragebot","UE","NoVoid"}});W:AddToggle({Label="Backstab Cooldown 0.8",Tooltip="On: the time between two backstabs is HeavyAttackCooldown x 0.8. Off: UE's own x 0.75.",Config={"Ragebot","UE","KnifeCooldown08"}});W:AddSlider({Label="Stay After Stab",Tooltip="how long the backstab stays next to the target after the stab. Too short and the server drops the hit. 0 = leave at once, like the original UE.",Min=0,Max=0.5,Step=0.01,Suffix="s",Config={"Ragebot","UE","KnifeHold"}});W:AddToggle({Label="Void Spam",Tooltip="Hide in the void between attack bursts (UE void spam). Used by the gun and the light attack, not by the backstab.",Config={"Ragebot","UE","VoidSpam"}});W:AddSlider({Label="Void Spam Attack",Tooltip="the amount of time attacking before hiding again (UE adds 0.1 s on top)",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","AttackTime"}});W:AddSlider({Label="Void Spam Hide",Tooltip="how long it stays in void for",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","HideTime"}});W:AddSlider({Label="Shoot Attempts",Tooltip="how many times it will try to fire your weapon (UE: ragebot_shoot_attempts)",Min=1,Max=2,Step=1,Config={"Ragebot","UE","ShootAttempts"}});W:AddDropdown({Label="Knife Attack",Tooltip="Heavy Backstab = UE attack mode knife. Light Attack = UE attack mode melee (fast light attacks with the knife).",Options={"Heavy","Light"},Labels={Heavy="Heavy Backstab",Light="Light Attack"},Config={"Ragebot","UE","KnifeAttack"}});end;local function I(W)local N={"Primary","Secondary","Melee"};for P,P in N,nil,nil do W:AddToggle({Label=string.format("%s Enabled",tostring(P)),Config={"Ragebot","Weapons","Enabled",P}});end;W:AddOrderedList({Label="Weapon Priority",Items=N,Default=N,Config={"Ragebot","Weapons","Priority"}});W:AddDropdown({Label="On Empty",Options={"Reload","Swap","SwapOrReload"},Labels={SwapOrReload="Swap or Reload"},Config={"Ragebot","Weapons","OnEmpty"}});end;local function W(N,P)local a=N:AddGroup({Source=P,Option="ProjectileBreaker"});a:AddRangeSlider({Label="Forward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForward"}});a:AddSlider({Label="Forward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForwardFrequency"}});a:AddRangeSlider({Label="Upward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUp"}});a:AddSlider({Label="Upward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUpFrequency"}});a:AddSlider({Label="Reposition Interval (s)",Min=0.05,Max=2,Step=0.01,Config={"Ragebot","Evasion","ProjectileBreaker","RepositionInterval"}});a:AddToggle({Label="Fallback Character Origin",Config={"Ragebot","Evasion","ProjectileBreaker","FallbackAnchorFromCharacter"}});a:AddSlider({Label="Fallback Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackBaseRadius"}});a:AddSlider({Label="Fallback Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackRadiusRandomFactor"}});end;local function N(P)local a=P:AddDropdown({Label="Evasion Mode",Options={"Off","Random","Translocate","ProjectileBreaker"},Labels={ProjectileBreaker="Projectile Breaker"},Config={"Ragebot","Evasion","Mode"}});local e=P:AddGroup({Source=a,Option="Random"});e:AddToggle({Label="Character Origin",Config={"Ragebot","Evasion","Random","AnchorFromCharacter"}});e:AddSlider({Label="Base Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","Random","BaseRadius"}});e:AddSlider({Label="Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","Random","RadiusRandomFactor"}});P:AddGroup({Source=a,Option="Translocate"}):AddSlider({Label="Offset",Min=-5,Max=5,Step=0.1,Config={"Ragebot","Evasion","Translocate","Offset"}});W(P,a);end;local function H(P)P:AddToggle({Label="Target HUD",Config={"Ragebot","TargetHud","Enabled"}});P:AddToggle({Label="Always Show",Tooltip="Keep the card up: without a ragebot target it shows the nearest enemy.",Config={"Ragebot","TargetHud","AlwaysShow"}});P:AddToggle({Label="Enemy Mode",Tooltip="Shows which ragebot style the enemy uses and what it is doing right now, read from where he hides and how he attacks: KH, UE, Careful, Mantis, gugugaga, ROKE, Lilac. It changes when he changes his style. \"~\" = another script that behaves like that style, \"-\" = nothing seen.",Config={"Ragebot","TargetHud","EnemyMode"}});P:AddSlider({Label="Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","Scale"}});P:AddSlider({Label="Item Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","ItemScale"}});P:AddSlider({Label="Offset X (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosX"}});P:AddSlider({Label="Offset Y (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosY"}});end;local function k8xpf(W)W:AddSlider({Label="Attack Height",Tooltip="Height relative to enemy RootPart (default -5 = 5 studs below). Ignored when Avoid OOB is enabled.",Min=-60,Max=60,Step=0.5,Config={"Ragebot","K8xPlusHeight"}});end;local function oobf(W)W:AddToggle({Label="Avoid OOB",Tooltip="Automatically choose attack height and front/back to avoid touching OutOfBoundsParts (overrides Attack Height). Works on all styles except FW UE.",Config={"Ragebot","AvoidOOB"}});end;local function camvf(W)W:AddDropdown({Label="Camera Mode",Tooltip="Off: stay at original position. Godmode: follow in front of locked target with free mouse look. Freecam: follow your character TP position.",Options={"Off","Godmode","Freecam"},Labels={Off="Off",Godmode="Godmode",Freecam="Freecam"},Config={"Ragebot","CameraViewMode"}});end;return function(W)local style,evadeRow,hpRow=l(W:AddSection({Title="Activation",Side="left"}));local khSection=W:AddSection({Title="KH Settings",Side="left"});kf(khSection);local carefulSection=W:AddSection({Title="Careful Settings",Side="left"});cf(carefulSection);local k8xPlusSection=W:AddSection({Title="k8x+ Settings",Side="left"});k8xpf(k8xPlusSection);local oobSection=W:AddSection({Title="OOB Avoidance",Side="right"});oobf(oobSection);local camViewSection=W:AddSection({Title="Camera Mode",Side="right"});camvf(camViewSection);local ueSection=W:AddSection({Title="UE Settings",Side="left"});uf(ueSection);local weaponSection=W:AddSection({Title="Weapon Strategy",Side="left"});I(weaponSection);local evasionSection=W:AddSection({Title="Evasion",Side="right"});N(evasionSection);local hudSection=W:AddSection({Title="Target HUD",Side="right"});H(hudSection);local rokeCounterSection=W:AddSection({Title="ROKE Counter Settings",Side="left"});rokeCounterSection:AddDropdown({Label="When Ahead on HP",Tooltip="What to do once your team leads on HP. Auto: hides, except when you both hold a gun like the Shorty. Hide when ahead: always hides, the round ends on HP. Keep shooting: fights on and only hides when you are ahead and nearly dead.",Options={"Auto","Hide","Close"},Labels={Auto="Auto",Hide="Hide when ahead",Close="Keep shooting"},Config={"Ragebot","RokeCounter","Fight"}});rokeCounterSection:AddToggle({Label="Weapon Hint",Tooltip="Shows at the bottom of the screen which of your guns is best against the weapons he holds and carries: the one you have, the one to switch to, and a better one you own but did not bring. It never changes your gun.",Config={"Ragebot","RokeCounter","Hint"}});local claudeSection=W:AddSection({Title="Claude Recorder",Side="right"});claudeSection:AddToggle({Label="Claude Recorder",Tooltip="Records how the enemies move, attack and dodge, every hit and every round, for the Claude chat that writes the counters. The chat reads it while you play.",Config={"Ragebot","ClaudeRecorder"}});K.ClaudeLabels={Status=claudeSection:AddLabel({Label="Claude: recorder off"}),Message=claudeSection:AddLabel({Label="Claude: no message yet"})};local fwSection=W:AddSection({Title="FW UE Settings",Side="left"});fwSection:AddToggle({Label="FW Weapon Check",Tooltip="Hide only while the weapon window is open. Slow weapons: the shot / swing cooldown must have at least 0.6 s left. Fast weapons (cooldown up to 0.3 s): the magazine must be nearly empty. Nobody may be reloading, and an enemy starting to reload sends you back to the void. No time limit on the wait.",Config={"Ragebot","FWWeaponCheck"}});local function applyStyle()local picked=style.Value;local isUE=picked=="UE";local isK8xPlus=picked=="k8xPlus";local isK8x=picked=="k8x" or isK8xPlus;local isCareful=picked=="Careful";local isMantis=picked=="Mantis";local isGugu=picked=="gugugaga";local isEmpty=picked=="FWUE";local isRoke=picked=="HitHide";local isCounter=picked=="Counter" or picked=="RokeCounter";rokeCounterSection:SetVisible(picked=="RokeCounter");pcall(function()evadeRow:SetVisible(not isRoke);hpRow:SetVisible(isRoke);end);if not isGugu and type(K.GugugagaForceLand)=="function"then pcall(K.GugugagaForceLand);end;khSection:SetVisible(not isCounter and not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);evasionSection:SetVisible(not isCounter and not isRoke and not isUE and not isK8x and not isCareful and not isMantis and not isGugu and not isEmpty);ueSection:SetVisible(isUE);carefulSection:SetVisible(isCareful);weaponSection:SetVisible(not isCounter and not isRoke and not isEmpty and not isK8x and not isMantis and not isGugu);hudSection:SetVisible(not isEmpty and not isMantis);fwSection:SetVisible(picked=="FWUE");k8xPlusSection:SetVisible(isK8xPlus);oobSection:SetVisible(not isCounter and not isEmpty and not isMantis and not isGugu);end;applyStyle();pcall(function()style.ValueChanged:Connect(applyStyle);end);end;end
 
 tbl17.ih = function()
 local ih = tbl17.cache.ih
@@ -84995,6 +84996,26 @@ end
 return false
 end
 
+-- where his root and his head really are (the glue parks the head far away on our side: HeadPlace says where it is)
+local function placesOf(aliveState)
+local root, head = aliveState.RootPart, aliveState.HitboxHead
+if root == nil or head == nil then
+return nil, nil
+end
+local rootAt, place = root.Position, K.HeadPlace(head)
+local headAt = place ~= nil and place.Position or rootAt + Vector3.new(0, 1.75, 0)
+if (headAt - rootAt).Magnitude > 4 then
+headAt = rootAt + Vector3.new(0, 1.75, 0)
+end
+return rootAt, headAt
+end
+
+-- does the place `height` studs above his head (below it when negative) kill?
+function M.KillZoneAt(aliveState, height)
+local rootAt, headAt = placesOf(aliveState)
+return rootAt ~= nil and deadly(headAt + Vector3.new(0, height, 0), rootAt, getOOBParts())
+end
+
 -- nil = above him, "below", or "none" (both sides kill). `shown` = he is in the map right now.
 function M.KillZoneSide(key, aliveState, shown)
 local now = os.clock()
@@ -85004,16 +85025,10 @@ foe = { upperAt = -1e9, lowerAt = -1e9 }
 known[key] = foe
 end
 local upper, lower = false, false
-local root, head = aliveState.RootPart, aliveState.HitboxHead
-if shown and root ~= nil and head ~= nil then
+local rootAt, headAt = placesOf(aliveState)
+if shown and rootAt ~= nil then
 local parts = getOOBParts()
 if #parts > 0 then
--- (the glue parks the head far away on our side: HeadPlace says where it really is)
-local rootAt, place = root.Position, K.HeadPlace(head)
-local headAt = place ~= nil and place.Position or rootAt + Vector3.new(0, 1.75, 0)
-if (headAt - rootAt).Magnitude > 4 then
-headAt = rootAt + Vector3.new(0, 1.75, 0)
-end
 upper, lower = deadly(headAt + UPPER, rootAt, parts), deadly(headAt + LOWER, rootAt, parts)
 foe.upperAt = upper and now or foe.upperAt
 foe.lowerAt = lower and now or foe.lowerAt
@@ -85531,14 +85546,19 @@ end
 end
 
 -- Counter style: KH's place at him and KH's packet, without KH's settings. `below` = the stand under him.
+-- height = this far above his head instead (below it when negative): out of reach of a melee weapon, same packet.
 -- Returns where we go and the shot (nil = no head to hold on to).
-index2.PlanRide = function(arg, target, gun, ourPart, below)
+index2.PlanRide = function(arg, target, gun, ourPart, below, height)
 local hitboxHead = target.AliveState.HitboxHead
 if hitboxHead == nil then
 return nil, nil
 end
+if height == nil then
 below = below or v117(target.FighterState) == "Below"
-local offset = below and vector2 or vector
+else
+below = height < 0
+end
+local offset = height ~= nil and Vector3.new(0, height, 0.05) or below and vector2 or vector
 local park = arg._partGlue:Acquire(ourPart, hitboxHead)
 local place = below and v118(park.Position + offset, hitboxHead.Position) or park + offset
 K.LastGluedWorldCFrame = CFrame.new(hitboxHead.Position + offset)
@@ -85548,12 +85568,13 @@ end
 end
 
 -- ROKE Counter: shoot from where we really stand (UE's packet: our own place at eye height, looking at his head). `here` = our real CFrame.
-index2.PlanFromHere = function(arg, target, gun, here, crouching)
+-- headAt = where his head is, when we do not see him there yet.
+index2.PlanFromHere = function(arg, target, gun, here, crouching, headAt)
 local head = target.AliveState.HitboxHead
 if head == nil then
 return nil
 end
-local origin = safeLookAt(here.Position + Vector3.new(0, crouching and 0.25 or 1.75, 0), K.HeadPosition(target.AliveState, head))
+local origin = safeLookAt(here.Position + Vector3.new(0, crouching and 0.25 or 1.75, 0), headAt or K.HeadPosition(target.AliveState, head))
 local part = resolveGunHeadPart(target.AliveState, gun) or head
 return function()
 gun:ShootEncoded(ueEncode.encode(origin), ueEncode.encode(origin), part, ueEncode.encode(CFrame.new(math.random() * 0.1, math.random() * 0.1, math.random() * 0.1)))
@@ -94738,6 +94759,7 @@ end
 end
 local characterController = innerContext.CharacterController
 local clientCFrame = characterController:GetClientCFrame()
+K.ClientPlace, K.ClientPlaceAt = clientCFrame.Position, os.clock()
 if isSafeGuguCFrame(clientCFrame) then
 arg._gugugagaLastSafeHome = clientCFrame
 K.LastGugugagaHome = clientCFrame
@@ -95709,17 +95731,27 @@ end
 -- First match with it (5 : 2): a shot sent 0.03 - 0.05 s after coming back was lost every time (the server did not have us
 -- at him yet), from 0.07 s on all of them hit; one sent in the frame in which we left again was lost too.
 -- Nothing to set: how long we stay at him and how long we hide in between is learned from him (see the timing below).
+-- Not everybody lives in the void. Two more kinds of enemy, from the recordings of that evening:
+--  * He WALKS in the map. The style went straight to his head again and again: a knife in his hand did 150 and 40, and
+--    most of our shots were sent too early. The server takes about 0.16 s to bring us from the void to him (it answered
+--    one shot with 19,587,880 / 14,420,521 / 15,465,311 as our place): what arrives before that is refused or hits nothing.
+--    So: one visit at a time, first shot when we are really there, and out of reach above him while he holds a melee weapon.
+--  * He STICKS TO US: he shows up at our own place every 0.43 s, hits and hides. That is no sign that he can be hit where
+--    he is. When his weapon is weak enough we stand still in the map and shoot the moment he comes.
 do
 local FRESH = 0.25   -- he can be hit for this long after a sign of him
 local WATCH = 0.28   -- how long we wait for his answer after leaving
 local SOON = 0.2     -- what a weapon does within this time counts as one burst
-local SETTLE = 0.08  -- back at him: wait this long before the first shot ...
-local SINGLE = 0.1   -- ... with a gun that has only one shot for the whole visit (Shotgun, Sniper)
+local SETTLE = 0.12  -- back at him: wait this long before the first shot (learned, within the two limits below) ...
+local SETTLE_MIN = 0.08
+local SETTLE_MAX = 0.16
+local SINGLE = 0.02  -- ... and this much longer with a gun that has only one shot for the whole visit (Shotgun, Sniper)
 local STAY_ON = 0.06 -- after the last shot: stay this long, so that it is judged while we are still there
 local GAP = 0.04     -- between two shells of a heavy gun
 local HEAVY = 45     -- damage of one shot from which on a weapon counts as heavy
 local GAP_MIN = 0.3  -- hiding between two visits: learned, within these limits
 local GAP_MAX = 0.6
+local GAP_HURT = 1.2 -- the same after hits of somebody who walks in the map
 local STAY_MIN = 0.12 -- the same for the visit
 local STAY_MAX = 0.9
 local BEGIN = 0.16   -- the first visits
@@ -95729,6 +95761,16 @@ local MANY = 8       -- every so many ignored in a row the steps get bigger
 local WEAK = 3       -- and so much bigger when his hits do little
 local DOWN = 0.08    -- shorter after a hit that kills us (less for a weaker one)
 local SECOND = 0.07  -- one hit away from dying: how long his second shell is waited for
+local WALK = 0.5     -- this long in the map without a break: he walks there, he did not just come out
+local ARRIVE = 0.18  -- a walker: first shot this long after the visit began (learned, within these limits)
+local ARRIVE_MIN = 0.14
+local ARRIVE_MAX = 0.28
+local VISIT = 0.7    -- and no visit is longer than this
+local REACH = 11     -- above somebody with a melee weapon: at least this many studs (the longest swing reaches 8) ...
+local REACH_MAX = 30 -- ... and as far as the gun still does its full damage, up to this
+local HOME = 1.5     -- standing still for somebody who sticks to us: this long without him, then hide again
+local SWING = 0.12   -- he is at us for this long after we hear his attack (we see him later than the server does)
+local EARLY = 0.02   -- he comes at regular intervals: our shot leaves this long before the time worked out
 local foes = setmetatable({}, { __mode = "k" })
 local state = { doing = "", at = 0 } -- for the recorder
 K.CounterState = state
@@ -95761,6 +95803,32 @@ local full = each * shotsSoon(gun.Info, math.max(ammo, math.min(max, ammo + rese
 return reserve > 0 and each * shotsSoon(gun.Info, ammo) < math.min(full, hp)
 end
 
+-- what one attack of his can do to us (unknown = everything)
+local function bite(item)
+local info = item ~= nil and item.Info or nil
+if info == nil then
+return math.huge
+end
+if info.Class == "Melee" then
+local most = math.max(number(info.AttackDamage) or 0, number(info.HeavyAttackDamage) or 0, number(info.CriticalDamage) or 0)
+return most > 0 and most * math.max(number(info.HoldDamageMultiplier) or 1, 1) or math.huge
+end
+if info.Class == "Utility" then
+return 0
+end
+local okAmmo, ammo = pcall(item.Get, item, "Ammo")
+return perShot(info) * shotsSoon(info, okAmmo and number(ammo) or 99)
+end
+-- how far above him we stay out of reach and still do our full damage (nil = he holds no melee weapon: go to his head)
+local function above(item, gun)
+local info = item ~= nil and item.Info or nil
+if info == nil or info.Class ~= "Melee" then
+return nil
+end
+local reach = math.max(number(info.AttackReach) or 0, number(info.HeavyAttackReach) or 0)
+return math.clamp(math.max(number(gun.Info.RaycastDamageDropoffStartDistance) or 0, reach + 3), REACH, REACH_MAX)
+end
+
 -- can what he holds kill us in one burst? (unknown = yes)
 local function kills(item, hp)
 local info = item ~= nil and item.Info or nil
@@ -95782,7 +95850,7 @@ end
 local function answered(foe)
 foe.ignored, foe.known, foe.gap = 0, true, math.max(foe.gap * 0.8, GAP_MIN)
 end
-local function ignored(foe, careful, harm)
+local function ignored(foe, careful, harm) -- (careful: no longer visits)
 foe.ignored, foe.gap = foe.ignored + 1, math.min(foe.gap + 0.05, GAP_MAX)
 if not careful then
 local step = foe.known and foe.ignored < MANY and SMALL or UP * (1 + math.floor(foe.ignored / MANY))
@@ -95800,7 +95868,7 @@ local root = target.AliveState.RootPart
 local key = player or root
 local foe = foes[key]
 if foe == nil then
-foe = { firedAt = -1e9, hitAt = -1e9, shownAt = -1e9, stay = BEGIN, gap = 0.5, ignored = 0 }
+foe = { firedAt = -1e9, hitAt = -1e9, shownAt = -1e9, cameAt = -1e9, came = 0, stay = BEGIN, gap = 0.5, ignored = 0, arrive = ARRIVE, settle = SETTLE, homeHurt = 0 }
 foes[key] = foe
 end
 local at = root.Position
@@ -95808,7 +95876,26 @@ foe.key = key
 foe.shown = math.max(math.abs(at.X), math.abs(at.Y), math.abs(at.Z)) < 50000
 if foe.shown then
 foe.shownAt = now2
+foe.since = foe.since or now2
+else
+foe.wasOut = true
+if now2 - foe.shownAt > 0.1 then
+foe.since = nil
 end
+end
+-- (never seen outside the map: he walks)
+foe.walks = foe.since ~= nil and (not foe.wasOut or now2 - foe.since >= WALK)
+-- does he come to our own place? K.ClientPlace = where we stand on our screen
+local home = now2 - (K.ClientPlaceAt or -9) < 0.5 and K.ClientPlace or nil
+local atUs = foe.shown and not foe.walks and home ~= nil and (at - home).Magnitude < 6
+if atUs and not foe.atUs then
+foe.came = now2 - foe.cameAt < 1.5 and foe.came + 1 or 1
+end
+if atUs then
+foe.cameAt, foe.offset = now2, at - home
+end
+foe.atUs = atUs
+foe.sticks = foe.came >= 2 and now2 - foe.cameAt < 2
 local item = nil
 pcall(function()
 item = K.Controller("FighterController"):GetFighter(player).EquippedItem
@@ -95818,6 +95905,11 @@ ammo = okAmmo and number(ammo) or nil
 local swing = item ~= nil and number(item._attack_cooldown) or nil
 if item == foe.item then
 if ammo ~= nil and foe.ammo ~= nil and ammo < foe.ammo or swing ~= nil and foe.swing ~= nil and swing > foe.swing then
+local since = now2 - foe.firedAt
+if since > 0.15 then -- (less = the same burst)
+foe.steady = foe.period ~= nil and math.abs(since - foe.period) < 0.1
+foe.period = since < 1.5 and since or nil
+end
 foe.firedAt = now2
 end
 end
@@ -95880,7 +95972,7 @@ local myHp = number(fighterState.Character.State.Health) or 100
 local hisHp = number(target.AliveState.Health) or 150
 local foe = look(target, now2, myHp)
 if c.foe ~= foe then
-c.foe, c.phase, c.readyAt = foe, "hide", now2
+c.foe, c.phase, c.readyAt, c.visit = foe, "hide", now2, nil
 end
 
 -- the gun: in the hand, loaded, ready. All of that happens far away from him.
@@ -95909,6 +96001,25 @@ ping = math.clamp(okPing and number(ping) or 0.09, 0.02, 0.25)
 local expected = gun:IsEquipped() and gun:GetExpectedAmmoAfterPendingShots() or 0
 if c.gun ~= gun or now2 - c.shotAt > ping + 0.12 then
 c.gun, c.left = gun, nil -- nothing under way: the ammo we read is right
+end
+-- a visit is over and its result is known: were the shots sent too early?
+local visit = c.visit
+if visit ~= nil and visit.sent > 0 and now2 - c.shotAt > ping + 0.15 then
+c.visit = nil
+if visit.gun == gun then
+local refused = (number(gun:GetAmmo()) or 0) >= visit.ammo -- (the ammo is still there: much too early)
+if hisHp < visit.hp - 0.5 then
+if visit.walk then
+foe.arrive, foe.gap = math.max(foe.arrive - 0.005, ARRIVE_MIN), math.max(foe.gap * 0.8, GAP_MIN)
+else
+foe.settle = math.max(foe.settle - 0.005, SETTLE_MIN)
+end
+elseif visit.walk then
+foe.arrive = math.min(foe.arrive + (refused and 0.03 or 0.015), ARRIVE_MAX)
+elseif refused then
+foe.settle = math.min(foe.settle + 0.02, SETTLE_MAX) -- (fired and missed means nothing here: he may have been gone)
+end
+end
 end
 if c.left ~= nil then
 expected = math.min(expected, c.left)
@@ -95944,7 +96055,8 @@ single and (c.times[gun] or -1e9) + pause + 0.08 - now2 or 0)
 -- is he out? (a shot of his only means that while he is answering us)
 local answering = c.phase == "ride" or c.phase == "watch"
 local heard = math.max(foe.firedAt, foe.hitAt)
-local out = foe.shown or answering and heard > c.rideAt and now2 - heard < FRESH
+-- (shown at our own place = he sticks to us: that alone is no answer)
+local out = foe.shown and not foe.atUs or answering and heard > c.rideAt and now2 - heard < FRESH
 if answering and out then
 if c.judged ~= c.rideAt then
 c.judged = c.rideAt
@@ -95955,18 +96067,75 @@ end
 if foe.hitAt > c.rideAt and c.hurtAt ~= c.rideAt and (c.phase == "ride" or c.phase == "burst" and foe.hitAt - c.rideAt < c.stay + ping + 0.1) then
 c.hurtAt = c.rideAt
 hurt(foe, c.harm)
+if c.phase == "burst" and foe.walks then
+foe.gap = math.min(foe.gap + 0.15, GAP_HURT) -- (he catches us there: come less often)
+end
 end
 
 local side = ueS.KillZoneSide(foe.key, target.AliveState, foe.shown)
+-- he is in the map with a melee weapon: stay above him, out of reach
+local height = foe.shown and not foe.atUs and above(foe.item, gun) or nil
+if height ~= nil and ueS.KillZoneAt(target.AliveState, height) then
+if not ueS.KillZoneAt(target.AliveState, -height) then
+height = -height
+else
+side = "none"
+end
+elseif height ~= nil then
+side = nil
+end
 if side == "none" then
 c.phase = "hide"
 return hide("kill zone")
 end
-if wait > 0 then
+-- He sticks to us, two hits of his do not kill and ours nearly do: stand still in the map, he comes by himself
+if c.phase == "home" and foe.hitAt > c.homeAt and foe.hitAt > (foe.homeHitAt or -1e9) then
+foe.homeHitAt, foe.homeHurt = foe.hitAt, foe.homeHurt + 1
+end
+if hisHp < (foe.hp or hisHp) - 0.5 or hisHp > (foe.hp or hisHp) + 20 then
+foe.homeHurt = 0 -- (we hit him, or a new round)
+end
+foe.hp = hisHp
+local stay = (foe.sticks or c.phase == "home" and now2 - math.max(foe.cameAt, c.homeAt) < HOME) and not foe.walks
+and perShot(gun.Info) >= HEAVY and bite(foe.item) * 2 <= myHp and foe.homeHurt < 3 and expected > 0
+-- (back a little before the gun is ready: the server has to have us here first)
+if wait > (stay and ARRIVE_MIN or 0) then
 if c.phase ~= "hide" then
 c.phase, c.readyAt = "hide", now2
 end
 return hide("gun not ready")
+end
+if stay then
+if c.phase ~= "home" then
+c.phase, c.homeAt = "home", now2
+local glue = arg._hitscanStrategy._partGlue
+glue:Free(ourPart)
+glue:SetRepRoot(ourPart, ourPart) -- (our place has to be our own again, not his head's)
+end
+K.LastGluedWorldCFrame = nil
+state.doing, state.at = "waiting for him here", now2
+ueS.SetStatus(K.T("Lilac Counter") .. " | " .. K.T("waiting for him here"))
+local plan = { ShouldSkipDefense = true }
+-- He comes at regular intervals and is gone again before we see him: our shot has to leave before he is here
+local due = foe.period ~= nil and foe.steady and foe.firedAt + foe.period - ping or nil
+local now3 = foe.atUs or now2 - foe.firedAt < SWING
+if due ~= nil then
+now3 = now2 >= due - EARLY and now2 < due + 0.06
+end
+if now3 and wait <= 0 and now2 - c.homeAt >= ARRIVE_MIN and now2 - c.shotAt >= GAP then
+local okPlace, here = pcall(function() return arg._innerContext.CharacterController:GetClientCFrame() end)
+here = okPlace and here or ourPart.CFrame
+local shot = arg._hitscanStrategy:PlanFromHere(target, gun, here, false, foe.offset ~= nil and here.Position + foe.offset + Vector3.new(0, 1.5, 0) or nil)
+plan.WeaponAction = shot and function()
+c.left = expected - 1
+c.shotAt, c.times[gun] = now2, now2
+shot()
+end or nil
+end
+return plan
+end
+if c.phase == "home" then
+c.phase, c.readyAt, foe.came = "hide", now2, 0
 end
 
 local function rest()
@@ -95975,7 +96144,7 @@ end
 -- at him; `shoot` = also send a shot
 local function stick(doing, shoot, pace)
 local function ride()
-return arg._hitscanStrategy:PlanRide(target, gun, ourPart, side == "below")
+return arg._hitscanStrategy:PlanRide(target, gun, ourPart, side == "below", height)
 end
 local place, fire = ride()
 if place == nil then
@@ -95991,11 +96160,33 @@ if perShot(gun.Info) >= HEAVY then
 c.left = expected - 1
 end
 c.shotAt, c.fired, c.hold = now2, gun, ride
+if c.visit ~= nil then
+c.visit.sent = c.visit.sent + 1
+end
 c.times[gun] = now2
 fire()
 end
 end
 return plan
+end
+
+-- He walks in the map: one visit, everything the gun has once we are really there, and away again
+if foe.walks then
+if c.phase ~= "burst" or c.visit == nil or not c.visit.walk then
+if c.phase ~= "hide" then
+c.phase, c.readyAt = "hide", now2
+end
+if now2 < c.readyAt or expected <= 0 then
+return hide("hidden")
+end
+c.phase, c.burstAt, c.rideAt, c.stay, c.harm = "burst", now2, now2, VISIT, 1
+c.visit = { gun = gun, ammo = number(gun:GetAmmo()) or 0, hp = hisHp, sent = 0, walk = true }
+end
+if expected > 0 and now2 - c.burstAt < VISIT then
+return stick("shooting", now2 - c.burstAt >= foe.arrive)
+end
+rest()
+return hide("hidden")
 end
 
 local his = foe.item ~= nil and foe.item.Info or {}
@@ -96007,11 +96198,12 @@ if out and c.phase ~= "burst" then
 -- already at him = shoot at once
 c.burstAt = c.phase == "ride" and c.rideAt or now2
 c.phase = "burst"
+c.visit = { gun = gun, ammo = number(gun:GetAmmo()) or 0, hp = hisHp, sent = 0 }
 end
 if c.phase == "burst" then
 local signAt = math.max(foe.shownAt, foe.hitAt, foe.firedAt)
 if expected > 0 and now2 - signAt < FRESH then
-return stick("shooting", now2 - c.burstAt >= (single and SINGLE or SETTLE))
+return stick("shooting", now2 - c.burstAt >= foe.settle + (single and SINGLE or 0))
 end
 rest()
 return hide("hidden")
@@ -96358,7 +96550,9 @@ local wait = math.max(gun:GetEquipTimeRemaining(), gun:GetReloadTimeRemaining(),
 if wait > SETTLE then
 return busy("gun not ready")
 end
-if not foe.shown then
+-- he has hit us here before and we just heard his shot: he is at us, although he is not shown here yet
+local heard = not foe.shown and foe.offset ~= nil and now2 - foe.firedAt < 0.12
+if not foe.shown and not heard then
 return home("luring")
 end
 if wait > 0 or now2 - c.shotAt < (heavy and GAP or pause) then
@@ -96367,7 +96561,7 @@ end
 local okPlace, here = pcall(function() return arg._innerContext.CharacterController:GetClientCFrame() end)
 here = okPlace and here or ourPart.CFrame
 local okCrouch, crouching = pcall(function() return arg._innerContext.FighterState:IsCrouching() end)
-local shot = arg._hitscanStrategy:PlanFromHere(target, gun, here, okCrouch and crouching == true)
+local shot = arg._hitscanStrategy:PlanFromHere(target, gun, here, okCrouch and crouching == true, heard and here.Position + foe.offset + Vector3.new(0, 1.5, 0) or nil)
 return home("shooting", shot and function()
 c.left, c.shotAt, c.times[gun] = expected - 1, now2, now2
 shot()
@@ -113043,9 +113237,9 @@ end)
 --==========================================================================
 --  Enemy mode (ESD), Target HUD > "Enemy Mode" (2027-01-01): which ragebot style the enemy uses and what it is doing right now.
 --  Written from kh.lua: each of its styles hides in a place of its own, and that place is visible to us.
---    kh          one axis at exactly 2^30, the others near the map (Evasion: Random) | 2^27 - 2^30 on all three axes, all
---                positive, while it reloads | x, z within 1,000,000 and y 5,000 - 10,000 while it waits for somebody to hit |
---                right under the map's out-of-bounds part (Evasion: Translocate)
+--    kh          2^27 - 2^30 on all three axes, all positive (between two hits, while it reloads, while it leads on HP) | one
+--                axis at exactly 2^30, the others near the map (Evasion: Random) | x, z within 1,000,000 and y 5,000 - 10,000
+--                while it waits for somebody to hit | right under the map's out-of-bounds part (Evasion: Translocate)
 --    Careful     hides like kh's Random, but does so while there is somebody to hit (kh stays on its target then)
 --    UE          2^31 - 1 away in any direction, never below the map
 --    Mantis      straight up at y = 2^31 - 1, stands on one spot in the map otherwise
@@ -113053,62 +113247,77 @@ end)
 --    ROKE        2^27 - 2^30 on all three axes, both signs
 --  and, from the recorded matches:
 --    Lilac       x up to 900,000,000 to both sides, y up, z always close to 0
---  The game shows a position somewhere between the last two it was sent, so every test here also holds for a point between two
---  such places. Another script with a hiding place of its own gets "~" and the style that behaves like it.
+--    ~KH         all three axes positive like kh, but 2^31 - 2^34 (kh.lua itself never goes that far)
+--  One position proves nothing. The game shows points between the last two places it was sent, and when the next one is late
+--  it goes on past the last one: somebody who comes back from + + + is then shown at - - - for a moment (that was read as
+--  ROKE before). So the time he hides is added up by what the places look like, and the style follows from the shares.
+--  Another script with a hiding place of its own gets "~" and the style that behaves like it.
 --  K.EnemyMode(player) -> name of the style, what he is doing (nil = no style seen). Only reads.
 --==========================================================================
 do -- ESD
 local function enemyMode() -- (a function of its own: the main chunk has no room for more locals)
-    local P30, P31 = 1073741824, 2147483647
-    local ROUND = 400        -- what the number format loses that far out
     local LIMIT = 4194304    -- from here on a player counts as out of the map
-    local MEMORY = 0.7       -- seconds until an old sign counts a third
-    local ENOUGH = 3         -- signs needed for a style
-    local MOST = 20          -- more do not count: otherwise a change of style shows late
+    local SPAN = 1.0         -- seconds of hiding that count: an older one fades out
+    local FIRST = 0.25       -- seconds of hiding until a style is named ...
+    local CHANGE = 0.3       -- ... and how long another one has to be seen before it replaces the one shown
     local NAMES = { kh = "KH", careful = "Careful", ue = "UE", mantis = "Mantis", gugugaga = "gugugaga", roke = "ROKE", lilac = "Lilac" }
-    local abs, max, min = math.abs, math.max, math.min
+    local abs, max, min, exp = math.abs, math.max, math.min, math.exp
 
-    local function near(v, place) return abs(v - place) < ROUND end
-
-    -- ---- one position -> a sign of a style: style, how much it counts, what he is doing
-    local function outside(x, y, z)
+    -- ---- one place out there -> what it looks like
+    local function looks(add, x, y, z, climbs)
         local ax, ay, az = abs(x), abs(y), abs(z)
-        local top = max(ax, ay, az)
-        if y > 4900 and y < 10100 and max(ax, az) > 30000 and (top <= 1000100 or x < -90000 and z < -90000 and top <= 10000100) then
-            return "kh", 0.5, "waiting for a target"
+        local top, least, low = max(ax, ay, az), min(ax, ay, az), min(x, y, z)
+        if ax < 100000 and az < 100000 and y > 0 then
+            add("up") -- straight above a spot in the map
+            if y > 1200000000 then add("high") end
+            if ax < 2 and az < 2 then add("zero") end
+            if climbs and y > 12000000 and y < 900000000 then add("climb") end
         end
-        if top < 1000000 then return nil end
-        if near(y, P31) and ax < 100000 and az < 100000 then
-            if ax < 2 and az < 2 then return "gugugaga", 2, "holding fire" end
-            return "mantis", 2, "void"
+        if az < 5000 and max(ax, ay) > 1000000 then add("flat") end
+        if min(x, z) < -0.25 * top then add("side") end
+        if top > 1200000000 then add("far") end
+        if low >= 0.1 * top then
+            add("plus")
+            if top > 1300000000 then add("wide") end
+        elseif low > -0.25 * top and top < 1100000000 then
+            add("tip")
+            if ay < 50000 and top > 50000000 then add("level") end -- far away, but at the height of the map
+        elseif y < -0.03 * top and least >= 0.1 * top then
+            add("under")
         end
-        if near(x, P30) or near(y, P30) or near(z, P30) then return "kh", 1, "random void" end
-        if min(x, y, z) > -300000 and abs(x + y + z - P30) < 300000 then return "kh", 0.5, "random void" end
-        if top > 1300000000 and max(ax, az) > 100000000 then return "ue", 1, "void" end
-        if min(ax, ay, az) > 10000000 and top < 1080000000 then
-            if y < -10000000 then return "roke", 1, "void" end
-            if min(x, z) < -10000000 then return "roke", 0.3, "void" end
-            return "kh", 0.15, "reloading in the void"
+    end
+
+    -- ---- the shares -> the style, "~" or not
+    local function judge(w)
+        local all = w.hidden
+        if all < FIRST then return nil end
+        local function share(name) return (w.seen[name] or 0) / all end
+        if share("up") > 0.6 then
+            if share("climb") > 0.4 then return "gugugaga", false end
+            if share("high") > 0.15 then return share("zero") > 0.5 * share("up") and "gugugaga" or "mantis", false end
+            return nil
         end
-        if az < 5000 and x < -20000000 and top < 950000000 then return "lilac", 1, "void" end
+        if share("flat") > 0.6 and share("side") > 0.1 or share("flat") > 0.9 then return "lilac", false end
+        if share("under") > 0.2 then return "roke", false end
+        if share("side") > 0.3 then
+            if share("far") > 0.08 then return "ue", false end
+            return nil
+        end
+        if share("plus") + share("tip") > 0.6 then return "kh", share("wide") > (w.like and 0.03 or 0.15) end
         return nil
     end
 
     -- ---- everything known about one enemy
     local function newWatch()
-        return { score = {}, doing = nil, doingAt = -9, careful = 0, calm = 0, glued = 0, strange = 0, visits = {}, hits = 0 }
+        return { seen = {}, hidden = 0, doing = nil, doingAt = -9, careful = 0, calm = 0, glued = 0, strange = 0, other = 0, near = 0, visits = {} }
     end
 
     -- a hiding place that belongs to none of them: who behaves like this?
     local function resembles(w, now, ahead)
         if ahead and w.outSince ~= nil and now - w.outSince > 3 and w.cameOut then return "roke" end
         local count, stay = 0, 0
-        for i = #w.visits, 1, -1 do
-            if now - w.visits[i].at > 5 then
-                table.remove(w.visits, i)
-            else
-                count, stay = count + 1, stay + w.visits[i].len
-            end
+        for i = 1, #w.visits do
+            if now - w.visits[i].at < 5 then count, stay = count + 1, stay + w.visits[i].len end
         end
         if count >= 1 and stay / count > 1.2 then return "kh" end
         if count >= 5 and stay / count < 0.45 then return "ue" end
@@ -113119,16 +113328,13 @@ local function enemyMode() -- (a function of its own: the main chunk has no room
     local function feed(w, now, dt, see)
         local x, y, z = see.pos.X, see.pos.Y, see.pos.Z
         if x ~= x or y ~= y or z ~= z then return end
-        local score, fade = w.score, math.exp(-dt / MEMORY)
-        for name, value in pairs(score) do score[name] = value * fade end
-        local function sign(name, value)
-            -- (counted per 1/60 s, so that it does not depend on the frame rate)
-            score[name] = min((score[name] or 0) + value * min(dt * 60, 3), MOST)
-        end
-        local top = max(abs(x), abs(y), abs(z))
+        local ax, ay, az = abs(x), abs(y), abs(z)
+        local top = max(ax, ay, az)
         local last = w.pos
         local moved = last ~= nil and max(abs(x - last.X), abs(y - last.Y), abs(z - last.Z)) or 0
         w.pos = see.pos
+        local inMap = top < 50000
+        local waits = y > 4900 and y < 10100 and max(ax, az) > 30000 and top <= 1000100
 
         -- at one of us?
         local above, atUs = nil, false
@@ -113142,90 +113348,121 @@ local function enemyMode() -- (a function of its own: the main chunk has no room
             end
         end
 
-        local doing = nil
-        local inMap = top < 50000
-        local style, value, what = outside(x, y, z)
-        if inMap then
-            style = nil
-            if see.edge then
-                style, value, what = "kh", 1, "Translocate"
-            elseif atUs then
-                what = "at his target"
-                if see.flat then style, value = "ue", 0.5 end
-            elseif above ~= nil then
-                what = above and "above his target" or "below his target"
-            elseif w.style == "roke" and w.skyAt == now then
-                what = "in the sky"
-            elseif see.slingshot and moved > 15 then
-                style, value, what = "kh", 0.5, "Projectile Breaker"
-            else
-                what = "in the map"
+        -- out there: add up what the place looks like
+        local hides = top >= 1000000 or waits
+        if hides then
+            local out = w.out
+            local length = math.sqrt(x * x + y * y + z * z)
+            local past = out ~= nil and now - w.outAt < 0.25
+                and x * out.X + y * out.Y + z * out.Z < -0.8 * length * math.sqrt(out.X * out.X + out.Y * out.Y + out.Z * out.Z)
+            if past and now - (w.pastAt or -9) > 0.25 then w.pastFrom = now end
+            if past then w.pastAt = now end
+            -- (on the other side of the map all of a sudden = shown past it. It only stays there when it is a place of his)
+            if not past or now - w.pastFrom > 0.12 then
+                local fade = exp(-dt / SPAN)
+                for name, value in pairs(w.seen) do w.seen[name] = value * fade end
+                w.hidden = w.hidden * fade + dt
+                local function add(name) w.seen[name] = (w.seen[name] or 0) + dt end
+                if waits then
+                    add("plus")
+                else
+                    looks(add, x, y, z, last ~= nil and max(abs(x - last.X), abs(z - last.Z)) < 500 and y >= last.Y - 200 and y - last.Y < 250000 * dt + 400)
+                end
+                w.out, w.outAt = see.pos, now
             end
-        elseif style == nil and top > 12000000 and y < LIMIT * 200 and max(abs(x), abs(z)) < 100000 and last ~= nil
-            and max(abs(x - last.X), abs(z - last.Z)) < 500 and y >= last.Y - 200 and y - last.Y < 250000 * dt + 400 then
-            style, value, what = "gugugaga", 0.5, "high above"
         end
-        if style == "kh" and what == "random void" then w.ringAt = now end
-        if style ~= nil then sign(style, value) end
+
+        -- the style: what the shares say, for long enough
+        local style, like = judge(w)
+        if see.edge or see.slingshot and inMap and not atUs and moved > 15 then
+            w.near = min(w.near + dt, 0.5)
+            if w.near > 0.15 then style, like = "kh", false end
+        else
+            w.near = max(w.near - dt, 0)
+        end
+        if style ~= nil then
+            w.strange = 0
+            if style == w.style and like == w.like then
+                w.other = 0
+            elseif w.style == nil or style == w.style then
+                w.style, w.like, w.other = style, like, 0
+            elseif hides or w.near > 0.15 then
+                w.other = w.other + dt
+                if w.other >= CHANGE then w.style, w.like, w.other, w.careful = style, like, 0, 0 end
+            end
+        elseif hides and w.hidden >= FIRST then
+            w.strange = min(w.strange + dt, 2)
+            if w.strange > 0.6 then w.like, w.style = true, resembles(w, now, see.ahead) end
+        end
 
         -- Careful hides like kh's Random evasion. kh only does so while there is nobody to hit (or while it holds fire).
-        if what == "waiting for a target" or w.glued > 0.8 then
+        local random = w.hidden > 0 and (w.seen.level or 0) / w.hidden > 0.15
+        if waits or w.glued > 0.8 then
             w.careful = 0
-        elseif now - (w.ringAt or -9) < 0.1 and see.round and see.open and not see.ahead then
+        elseif hides and random and see.round and see.open and not see.ahead then
             w.careful = min(w.careful + dt, 3)
+        elseif hides and not random then
+            w.careful = max(w.careful - dt, 0)
         end
         w.glued = atUs and w.glued + dt or 0
 
-        -- visits: how long he is in the map, for the scripts that are none of these
+        -- visits: how long he is in the map
         if top >= LIMIT then
             if w.outSince == nil then
                 w.outSince = now
-                if w.inSince ~= nil and now - w.inSince > 0.03 then
-                    w.visits[#w.visits + 1] = { at = now, len = now - w.inSince }
+                if w.inSince ~= nil and now - w.inSince > 0.02 then
+                    w.visits[#w.visits + 1] = { at = now, len = now - w.inSince, atUs = w.cameToUs == true }
                     if #w.visits > 20 then table.remove(w.visits, 1) end
                 end
+                w.cameToUs = false
             end
             w.inSince, w.wasOut = nil, now
         elseif inMap then
             if w.inSince == nil then w.inSince = now end
             if w.wasOut ~= nil then w.cameOut = true end
+            if atUs then w.cameToUs = true end
             w.outSince = nil
         end
+        local quick = 0 -- short visits at us
+        for i = #w.visits, 1, -1 do
+            if now - w.visits[i].at > 2.5 then break end
+            if w.visits[i].atUs and w.visits[i].len < 0.35 then quick = quick + 1 end
+        end
 
-        -- the style: enough signs, and clearly more than for the one shown so far
-        local best, most = nil, 0
-        for name, value2 in pairs(score) do
-            if value2 > most then best, most = name, value2 end
-        end
-        if best ~= nil and most >= ENOUGH and best ~= w.style and (w.like or most > 1.4 * (score[w.style] or 0)) then
-            w.style, w.like, w.strange = best, false, 0
-        end
-        if top >= LIMIT and style == nil and most < ENOUGH then
-            w.strange = min(w.strange + dt, 2)
-            if w.strange > 0.6 then
-                w.like, w.style = true, resembles(w, now, see.ahead)
-            end
-        elseif most >= ENOUGH then
-            w.strange = 0
-        end
         -- walks around in the map for a while: no style any more (Mantis waits on its spot)
-        if inMap and see.round and not atUs and above == nil and not see.edge and style == nil then
+        if inMap and see.round and not atUs and above == nil and not see.edge then
             w.calm = w.calm + dt
             if w.calm > (w.style == "mantis" and 25 or 7) then
-                w.style, w.like, w.careful = nil, false, 0
-                table.clear(score)
+                w.style, w.like, w.careful, w.hidden, w.other = nil, false, 0, 0, 0
+                table.clear(w.seen)
             end
         elseif not inMap then
             w.calm = 0
         end
 
         -- what he does: an attack stays readable for a moment
-        if what == nil then what = top >= 1000000 and "void" or nil end
-        -- (these three belong to kh's places: for another style a single position can look like one of them)
-        if w.style ~= "kh" and (what == "random void" or what == "reloading in the void" or what == "waiting for a target") then what = "void" end
-        if what == "void" and see.ahead and w.style == "roke" then what = "void, ahead on HP" end
+        local what = nil
+        if quick >= 3 then
+            what = "hits and hides"
+        elseif inMap then
+            what = see.edge and "Translocate" or atUs and "at his target" or above == true and "above his target" or above == false and "below his target"
+                or w.style == "roke" and w.skyAt == now and "in the sky" or see.slingshot and w.near > 0.1 and "Projectile Breaker" or "in the map"
+        elseif hides then
+            local zero = w.hidden > 0 and (w.seen.zero or 0) / w.hidden > 0.5
+            if waits and w.style == "kh" then
+                what = "waiting for a target"
+            elseif w.style == "gugugaga" then
+                what = zero and "holding fire" or "high above"
+            elseif see.ahead then
+                what = "void, ahead on HP"
+            elseif w.style == "kh" and random then
+                what = "random void"
+            else
+                what = "void"
+            end
+        end
         if what ~= nil then
-            local attack = inMap and what ~= "in the map"
+            local attack = inMap and what ~= "in the map" or what == "hits and hides"
             if attack or not w.attack or now - w.doingAt > 0.3 then
                 w.doing, w.doingAt, w.attack = what, now, attack
             end
@@ -113330,12 +113567,14 @@ local function enemyMode() -- (a function of its own: the main chunk has no room
                     readEdges()
                 end
             end
-            -- our heads: where we are for ourselves and where the server has us
+            -- our heads: where we are for ourselves (the ragebot moves the root, K.ClientPlace is the real place: an enemy who
+            -- sticks to us is shown there) and where the server has us
             table.clear(heads)
             for _, p in ours do
                 local root = bodyOf(p)
                 if root ~= nil then
-                    heads[#heads + 1] = root.Position + Vector3.new(0, 1.5, 0)
+                    local place = p == lp and now - (K.ClientPlaceAt or -9) < 0.5 and K.ClientPlace or root.Position
+                    heads[#heads + 1] = place + Vector3.new(0, 1.5, 0)
                     if p == lp and K.LastServerCFrame ~= nil then heads[#heads + 1] = K.LastServerCFrame.Position + Vector3.new(0, 1.5, 0) end
                 end
             end
