@@ -15842,10 +15842,18 @@ do
         end
         local RS = game:GetService("RunService")
         local appliedCap, appliedQ = nil, nil
-        local function qualityEnum()
-            return Enum.QualityLevel["Level" .. string.format("%02d", K.PerfQuality or 1)]
-        end
         local cur, saved = "normal", nil -- "normal" | "low" | "low-keep3d"
+        -- (2027-01-02) the sliders are upper limits. With them at 10 and 360 and the game itself at quality 1,
+        -- low-load RAISED the quality from 1 to 10 whenever the window was not active (26 instead of 39 fps in the logs).
+        local function qualityEnum()
+            local level = K.PerfQuality or 1
+            local own = saved ~= nil and saved.quality ~= nil and tonumber(string.match(tostring(saved.quality), "Level(%d+)$")) or nil
+            return Enum.QualityLevel["Level" .. string.format("%02d", own ~= nil and math.min(own, level) or level)]
+        end
+        local function lowCap()
+            local cap, own = K.PerfCap or 60, saved ~= nil and saved.cap or nil
+            return type(own) == "number" and own > 0 and math.min(own, cap) or cap
+        end
         -- A server switch keeps the fps cap but not this script, so the next copy used to read the low-load cap as
         -- the player's own one and "restored" 10 fps. While low-load is on the real cap is kept in a file:
         -- "<real cap> <low-load cap>". It is deleted when the cap is put back, so a file found at start means the
@@ -15861,7 +15869,7 @@ do
         local function writeCapNote(real)
             pcall(function()
                 if type(real) == "number" then
-                    writefile(capFile, string.format("%d %d", math.floor(real + 0.5), K.PerfCap or 60))
+                    writefile(capFile, string.format("%d %d", math.floor(real + 0.5), math.floor(lowCap() + 0.5)))
                 end
             end)
         end
@@ -15912,11 +15920,11 @@ do
                 pcall(function() saved.quality = settings().Rendering.QualityLevel end)
                 local r1 = target == "low-keep3d" or pcall(function() RS:Set3dRenderingEnabled(false) end)
                 local r2 = pcall(function() settings().Rendering.QualityLevel = qualityEnum() end)
-                local r3 = pcall(setfpscap, K.PerfCap or 60)
+                local r3 = pcall(setfpscap, lowCap())
                 appliedCap, appliedQ = K.PerfCap, K.PerfQuality
                 cur = target
-                K.Log("perf", string.format("low-load on [%s] (3d off=%s, quality=%s, cap=%s; was cap=%s quality=%s)",
-                    tostring(K.PerfMode), tostring(r1), tostring(r2), tostring(r3), tostring(saved.cap), tostring(saved.quality)))
+                K.Log("perf", string.format("low-load on [%s] (3d off=%s, quality=%s, cap=%s; was cap=%s quality=%s; now cap=%s quality=%s)",
+                    tostring(K.PerfMode), tostring(r1), tostring(r2), tostring(r3), tostring(saved.cap), tostring(saved.quality), tostring(lowCap()), tostring(qualityEnum())))
             end
         end
         -- arrived from a server where low-load was on, and it is not wanted here: put the real cap back
@@ -15947,7 +15955,7 @@ do
                 if cur ~= "normal" then
                     if appliedCap ~= K.PerfCap then
                         appliedCap = K.PerfCap
-                        pcall(setfpscap, K.PerfCap or 60)
+                        pcall(setfpscap, lowCap())
                         writeCapNote(saved and saved.cap)
                     end
                     if appliedQ ~= K.PerfQuality then
@@ -113743,6 +113751,7 @@ do -- CLR
             return math.floor(v * 100 + 0.5) / 100
         end
         local ids, idCount, known = {}, 0, {} -- [player] = "E1", [name or id as text] = "E1"
+        local texts, textCount = {}, 0 -- [text] = what text() made of it (asked for the same few words every frame)
         local function idOf(p)
             if ids[p] == nil then
                 if p == lp then
@@ -113756,12 +113765,14 @@ do -- CLR
         end
         local function learnNames()
             table.clear(known)
+            table.clear(texts)
+            textCount = 0
             for _, p in Players:GetPlayers() do
                 local id = idOf(p)
                 known[p.Name], known[p.DisplayName], known[tostring(p.UserId)] = id, id, id
             end
         end
-        local function text(s)
+        local function newText(s)
             if known[s] ~= nil then return known[s] end
             if string.find(s, "[^\32-\126]") then
                 return "x:" .. string.gsub(string.sub(s, 1, 24), ".", function(c) return string.format("%02x", string.byte(c)) end)
@@ -113771,6 +113782,14 @@ do -- CLR
                 if #name >= 5 and string.find(s, name, 1, true) then return id .. "?" end
             end
             return s
+        end
+        local function text(s)
+            local made = texts[s]
+            if made == nil then
+                made = newText(s)
+                if textCount < 2000 then texts[s], textCount = made, textCount + 1 end
+            end
+            return made
         end
         local function plain(v, depth)
             local kind = typeof(v)
@@ -113851,8 +113870,10 @@ do -- CLR
             if c == nil then return nil end
             return c:FindFirstChild("HumanoidRootPart"), c:FindFirstChildOfClass("Humanoid"), c:FindFirstChild("HitboxHead")
         end
+        local function getNow(object, name) return object:Get(name) end
+        local function turnOf(camera) return num(math.deg(camera.X)), num(math.deg(camera.Y)) end
         local function get(object, name)
-            local ok, v = pcall(function() return object:Get(name) end)
+            local ok, v = pcall(getNow, object, name)
             if ok then return v end
             return nil
         end
@@ -113921,6 +113942,9 @@ do -- CLR
             put({ e = "zones", list = list })
         end
 
+        local function rose(was, v)
+            return type(v) == "number" and v > (type(was) == "number" and was or 0) + 0.001
+        end
         -- did a weapon of this fighter do something since the last look? returns what, and the weapon
         local function acted(memory, fighter)
             local what, which
@@ -113930,10 +113954,7 @@ do -- CLR
                 if old == nil then
                     memory[item] = { ammo = ammo, shoot = shoot, attack = attack, deflect = deflect }
                 else
-                    local function rose(name, v)
-                        return type(v) == "number" and v > (type(old[name]) == "number" and old[name] or 0) + 0.001
-                    end
-                    local now = rose("attack", attack) and "attack" or rose("deflect", deflect) and "deflect" or rose("shoot", shoot) and "shoot"
+                    local now = rose(old.attack, attack) and "attack" or rose(old.deflect, deflect) and "deflect" or rose(old.shoot, shoot) and "shoot"
                         or type(ammo) == "number" and type(old.ammo) == "number" and ammo < old.ammo and "ammo" or nil
                     if now ~= nil then what, which = now, item end
                     old.ammo, old.shoot, old.attack, old.deflect = ammo, shoot, attack, deflect
@@ -114118,7 +114139,10 @@ do -- CLR
                         end
                         fields("fighter", fighter)
                         fields("entity", fighter.Entity)
-                        if held ~= nil then fields("item " .. text(tostring(held.Name)), held) end
+                        if held ~= nil and f.fieldsOf ~= held then
+                            f.fieldsOf = held
+                            fields("item " .. text(tostring(held.Name)), held)
+                        end
                     end
                     local row = 0
                     if root ~= nil and hum ~= nil and hum.Health > 0 then
@@ -114126,8 +114150,8 @@ do -- CLR
                         spots[#spots + 1] = pos
                         local headAt = head ~= nil and head.Position or pos
                         local camera = fighter ~= nil and get(fighter, "CameraRotation") or nil
-                        local pitch, turn = "", ""
-                        pcall(function() pitch, turn = num(math.deg(camera.X)), num(math.deg(camera.Y)) end)
+                        local read, pitch, turn = pcall(turnOf, camera)
+                        if not read then pitch, turn = "", "" end
                         local flags = (fighter ~= nil and fighter.Entity ~= nil and get(fighter.Entity, "IsInvincible") == true and "i" or "")
                             .. (held ~= nil and get(held, "IsAiming") == true and "a" or "")
                         row = { num(pos.X), num(pos.Y), num(pos.Z), num(headAt.X - pos.X), num(headAt.Y - pos.Y), num(headAt.Z - pos.Z), yawOf(root.CFrame), pitch, turn, num(hum.Health),
@@ -114254,6 +114278,7 @@ do -- CLR
             pcall(function() label:SetLabel(words) end)
         end
         local conn, lastSample, lastErr, lastMessage = nil, 0, nil, nil
+        local diskAt, filesAt = -9, -9 -- (every file access can hold up a frame: write every 2 s, look for the chat every 3 s)
         local function complain(err)
             if err == lastErr then return end
             lastErr = err
@@ -114263,7 +114288,7 @@ do -- CLR
             for _, p in { "kiciarebuild", DIR } do
                 pcall(function() if not (isd and isd(p)) then mkf(p) end end)
             end
-            duelSeen, file = nil, nil
+            duelSeen, file, filesAt = nil, nil, -9
             local m = readJson(MESSAGE)
             lastMessage = m ~= nil and m.id or nil
             conn = K.track(RunService.Heartbeat:Connect(LPH_NO_VIRTUALIZE(function()
@@ -114301,7 +114326,13 @@ do -- CLR
                 show("Status", K.T(can and "Claude: recorder off" or "Claude: this executor cannot write files"))
                 return
             end
-            flush()
+            local now = os.clock()
+            if now - diskAt >= 2 then
+                diskAt = now
+                flush()
+            end
+            if now - filesAt < 3 then return end
+            filesAt = now
             local l = readJson(LISTENER)
             local live = l ~= nil and type(l.at) == "number" and math.abs(os.time() - l.at) < 10
             show("Status", K.T(live and "Claude: connected, the chat is receiving" or "Claude: recording, the chat is not listening right now"))
