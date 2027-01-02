@@ -85867,6 +85867,87 @@ end
 end
 end
 
+-- KH with the Sniper: one shot, then a long pause. Standing at him through the pause only gets us hit, so this says when to be
+-- there: shortly before the gun can fire, until the shot is out. In between KH evades as usual.
+-- The gun's own cooldown field is no help: with Fire Cooldown at 0 % it always says ready. What counts is when the server takes
+-- the next shot, and that shows in the ammo, which only the server changes. How long it waits is not known for certain (recorded:
+-- a Shotgun, 0.7 s on paper, was taken every 0.30 - 0.41 s), so the first try comes after half of the cooldown on paper and
+-- after a refused one a little later, up to all of it. What worked is kept.
+do
+local LEAD = 0.16   -- there this long before the gun is ready: the server has to have us at him first
+local AGAIN = 0.1   -- time for a second request in the same visit, in case the first one was too early (PlanClose: every 0.08 s)
+local ANSWER = 0.15 -- this long (and the ping) after the last request the ammo is still the same: not taken
+local paces, lines = {}, 0
+
+local function paceOf(gun)
+local pace = paces[gun.Name]
+if pace == nil then
+-- (from the game's list: the Info of our own gun is changed by the gun mods)
+local okBase, base = pcall(function() return tbl17.aS().ItemLibrary.Items[gun.Name].ShootCooldown end)
+local full = okBase and type(base) == "number" and base > 0.2 and base or 1.5
+pace = { full = full, wait = full * 0.5, sure = false }
+paces[gun.Name] = pace
+end
+return pace
+end
+
+local function tell(gun, pace, what, after)
+if lines < 40 and K.Log ~= nil then
+lines = lines + 1
+K.Log("rage", string.format("KH %s: shot %.2f s after the last one %s, next wait %.2f s", tostring(gun.Name), after, what, pace.wait))
+end
+end
+
+-- true = be at him now. far: he is out in the void, where KH's glue is used and hardly any request is taken
+index2.VisitNow = function(arg, gun, far)
+local now2, ping = tick(), spreadPing()
+local okAmmo, ammo = pcall(gun.GetAmmo, gun)
+ammo = okAmmo and type(ammo) == "number" and ammo or 0
+local visit = arg._visit
+if visit == nil or visit.gun ~= gun then
+visit = { gun = gun, ammo = ammo, open = false }
+arg._visit = visit
+arg._closeCdUntil = nil
+end
+local pace = paceOf(gun)
+if visit.last ~= nil and ammo < visit.ammo and (visit.open or now2 - visit.last < 1) then
+-- taken: the next one counts from here (the answer needs the ping to reach us)
+local at = math.clamp(now2 - ping, visit.first, visit.last)
+if visit.taken ~= nil and at - visit.taken < pace.full * 2 then
+pace.sure = pace.sure or not visit.far and at - visit.taken < pace.wait + 0.2
+tell(gun, pace, "taken", at - visit.taken)
+end
+visit.taken, visit.open = at, false
+arg._closeCdUntil = at + pace.wait
+elseif visit.open and now2 - visit.last > ping + ANSWER then
+visit.open = false
+-- not taken: too early. (Not when he was in the void or we were away in between: then it means nothing.)
+if visit.taken ~= nil and not visit.far and now2 - visit.last < 1 then
+local after = visit.last - visit.taken
+if after < pace.full + 0.3 then
+pace.wait = math.min(pace.sure and pace.wait + 0.05 or after + pace.full * 0.1, pace.full + 0.08)
+tell(gun, pace, "refused", after)
+end
+arg._closeCdUntil = visit.taken + pace.wait
+end
+end
+visit.ammo = ammo
+if visit.open then
+return far or now2 - visit.first < AGAIN or now2 - visit.last < SPREAD_POST_HOLD
+end
+return ammo > 0 and spreadCooldownWait(gun, os.clock(), now2, arg._closeCdUntil) <= LEAD
+end
+
+-- a request goes out in this frame
+index2.VisitShot = function(arg, far)
+local visit, now2 = arg._visit, tick()
+if not visit.open then
+visit.open, visit.first, visit.far = true, now2, false
+end
+visit.last, visit.far = now2, visit.far or far
+end
+end
+
 -- once per frame after planning: not standing at anybody any more = our own rep root back (unless the glue has it)
 index2.EndClose = function(arg, ourPart)
 if arg._closeNow then
@@ -96845,16 +96926,32 @@ local localFighterState = arg._innerContext ~= nil and arg._innerContext.Fighter
 local v131, v132 = arg._hitscanStrategy:PlanUE(arg2, arg4, item, arg5, localFighterState)
 return { CFrame = v131, WeaponAction = v132, ShouldSkipDefense = v86[34] }
 end
+-- KH with the Sniper: only at him while the gun can fire, evading in between (see VisitNow)
+local visits = item.Name == "Sniper" and K.RagebotStyle(v115.Data.Ragebot.KnifeMode) == "Original"
+local far = visits and arg._hitscanStrategy.TooFarToStand(arg4.AliveState.RootPart)
+if visits and not arg._hitscanStrategy:VisitNow(item, far) then
+K.ShotWhy = "hide"
+pcall(function()
+arg._hitscanStrategy._partGlue:Free(arg5)
+end)
+return arg:_EvadePlan(arg6, arg7)
+end
 -- Far out in the void coordinates are too coarse to stand 2 studs from anything (logs, beyond 1.4e7: 0 confirmed hits of
 -- 1747 requests from close by, 39 of 3056 with the glue), so out there the glue below it is.
 if arg._hitscanStrategy.IsHighSpreadGun(item) and not arg._hitscanStrategy.TooFarToStand(arg4.AliveState.RootPart) then
 local localFighterState = arg._innerContext ~= nil and arg._innerContext.FighterState or nil
 local v131, v132 = arg._hitscanStrategy:PlanClose(arg4, item, arg5, localFighterState, flag19)
 if v131 ~= nil then
+if visits and v132 ~= nil then
+arg._hitscanStrategy:VisitShot(false)
+end
 return { CFrame = v131, WeaponAction = v132, ShouldSkipDefense = v86[34] }
 end
 end
 local v131, v132 = arg._hitscanStrategy:Plan(arg2, arg4, item, arg5, flag19)
+if visits and v132 ~= nil then
+arg._hitscanStrategy:VisitShot(true)
+end
 return { CFrame = v131, WeaponAction = v132, ShouldForceCrouch = true, IsAimPose = v132 ~= nil }
 end
 
