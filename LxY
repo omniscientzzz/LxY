@@ -85870,13 +85870,14 @@ end
 -- KH with the Sniper: one shot, then a long pause. Standing at him through the pause only gets us hit, so this says when to be
 -- there: shortly before the gun can fire, until the shot is out. In between KH evades as usual.
 -- The gun's own cooldown field is no help: with Fire Cooldown at 0 % it always says ready. What counts is when the server takes
--- the next shot, and that shows in the ammo, which only the server changes. How long it waits is not known for certain (recorded:
--- a Shotgun, 0.7 s on paper, was taken every 0.30 - 0.41 s), so the first try comes after half of the cooldown on paper and
--- after a refused one a little later, up to all of it. What worked is kept.
+-- the next shot, and that shows in the ammo, which only the server changes. Measured in seven matches (2027-01-02, 1.5 s on
+-- paper): everything up to 0.95 s after the last shot was refused, everything from 1.01 s on was taken.
 do
 local LEAD = 0.16   -- there this long before the gun is ready: the server has to have us at him first
-local AGAIN = 0.1   -- time for a second request in the same visit, in case the first one was too early (PlanClose: every 0.08 s)
+local STAY = 0.06   -- after the request: stay this long, so that it is judged while we are still there
+local AGAIN = 0.1   -- the first shot at somebody: time for a second request, in case we were not there yet (PlanClose: every 0.08 s)
 local ANSWER = 0.15 -- this long (and the ping) after the last request the ammo is still the same: not taken
+local PART = 0.69   -- of the cooldown on paper: when the server takes the next shot (1.04 s for the Sniper)
 local paces, lines = {}, 0
 
 local function paceOf(gun)
@@ -85885,27 +85886,29 @@ if pace == nil then
 -- (from the game's list: the Info of our own gun is changed by the gun mods)
 local okBase, base = pcall(function() return tbl17.aS().ItemLibrary.Items[gun.Name].ShootCooldown end)
 local full = okBase and type(base) == "number" and base > 0.2 and base or 1.5
-pace = { full = full, wait = full * 0.5, sure = false }
+pace = { full = full, wait = full * PART }
 paces[gun.Name] = pace
 end
 return pace
 end
 
-local function tell(gun, pace, what, after)
+local function tell(gun, pace, visit, what, at)
 if lines < 40 and K.Log ~= nil then
 lines = lines + 1
-K.Log("rage", string.format("KH %s: shot %.2f s after the last one %s, next wait %.2f s", tostring(gun.Name), after, what, pace.wait))
+K.Log("rage", string.format("KH %s: shot %s, %.2f s after going there, %s after the last one, next wait %.2f s", tostring(gun.Name), what,
+at - (visit.came or at), visit.taken ~= nil and at - visit.taken < 9 and string.format("%.2f s", at - visit.taken) or "long", pace.wait))
 end
 end
 
--- true = be at him now. far: he is out in the void, where KH's glue is used and hardly any request is taken
-index2.VisitNow = function(arg, gun, far)
+-- true = be at him now. far: he is out in the void, where KH's glue is used and hardly any request is taken. spare: so long his
+-- knife cannot stab yet (too short for a shot = do not go)
+index2.VisitNow = function(arg, gun, far, spare)
 local now2, ping = tick(), spreadPing()
 local okAmmo, ammo = pcall(gun.GetAmmo, gun)
 ammo = okAmmo and type(ammo) == "number" and ammo or 0
 local visit = arg._visit
 if visit == nil or visit.gun ~= gun then
-visit = { gun = gun, ammo = ammo, open = false }
+visit = { gun = gun, ammo = ammo, open = false, seen = -9 }
 arg._visit = visit
 arg._closeCdUntil = nil
 end
@@ -85913,29 +85916,37 @@ local pace = paceOf(gun)
 if visit.last ~= nil and ammo < visit.ammo and (visit.open or now2 - visit.last < 1) then
 -- taken: the next one counts from here (the answer needs the ping to reach us)
 local at = math.clamp(now2 - ping, visit.first, visit.last)
-if visit.taken ~= nil and at - visit.taken < pace.full * 2 then
-pace.sure = pace.sure or not visit.far and at - visit.taken < pace.wait + 0.2
-tell(gun, pace, "taken", at - visit.taken)
-end
+tell(gun, pace, visit, "taken", at)
 visit.taken, visit.open = at, false
 arg._closeCdUntil = at + pace.wait
 elseif visit.open and now2 - visit.last > ping + ANSWER then
 visit.open = false
--- not taken: too early. (Not when he was in the void or we were away in between: then it means nothing.)
-if visit.taken ~= nil and not visit.far and now2 - visit.last < 1 then
-local after = visit.last - visit.taken
-if after < pace.full + 0.3 then
-pace.wait = math.min(pace.sure and pace.wait + 0.05 or after + pace.full * 0.1, pace.full + 0.08)
-tell(gun, pace, "refused", after)
+-- not taken. (When he was in the void or we were away in between it means nothing.)
+if not visit.far and now2 - visit.last < 1 then
+if visit.taken ~= nil and visit.last - visit.taken < pace.full + 0.3 then
+pace.wait = math.min(pace.wait + 0.05, pace.full + 0.08)
 end
+tell(gun, pace, visit, "refused", visit.last)
+if visit.taken ~= nil then
 arg._closeCdUntil = visit.taken + pace.wait
 end
 end
-visit.ammo = ammo
-if visit.open then
-return far or now2 - visit.first < AGAIN or now2 - visit.last < SPREAD_POST_HOLD
 end
-return ammo > 0 and spreadCooldownWait(gun, os.clock(), now2, arg._closeCdUntil) <= LEAD
+visit.ammo = ammo
+local here = visit.here and now2 - visit.seen < 0.15
+local go
+if visit.open then
+-- (the time of the next shot is known: no second request needed)
+local again = visit.taken == nil or visit.first - visit.taken > pace.full + 0.3
+go = far or again and now2 - visit.first < AGAIN or now2 - visit.last < STAY
+else
+go = ammo > 0 and spreadCooldownWait(gun, os.clock(), now2, arg._closeCdUntil) <= LEAD and (here or spare > LEAD + STAY)
+if go and not here then
+visit.came = now2
+end
+end
+visit.here, visit.seen = go, now2
+return go
 end
 
 -- a request goes out in this frame
@@ -95332,6 +95343,24 @@ local function targetKnifeDangerous(target)
 	return danger
 end
 
+-- how long it takes until Detect Knife calls him dangerous (again)
+local function knifeSpare(target)
+	if v115.Data.Ragebot.DetectKnife == false then
+		return math.huge
+	end
+	local ok, left = pcall(function()
+		if v115.Data.Ragebot.CounterGugugaga == true and target.AliveState.RootPart.Position.Y >= 5000 then
+			return math.huge -- (as above: not looked at then)
+		end
+		local item = K.Controller("FighterController"):GetFighter(target.FighterState.Player).EquippedItem
+		if item == nil or item.Name ~= "Knife" or type(item._attack_cooldown) ~= "number" then
+			return math.huge
+		end
+		return item._attack_cooldown - tick() - KNIFE_LEAD
+	end)
+	return ok and left or math.huge
+end
+
 -- k8x: when to hide in the void (straight up) instead of sitting under the target.
 -- Status line: "k8x | <what it is doing>". The text only changes at most every 0.6 s (the state flips every
 -- frame, which made the line unreadable).
@@ -96929,7 +96958,7 @@ end
 -- KH with the Sniper: only at him while the gun can fire, evading in between (see VisitNow)
 local visits = item.Name == "Sniper" and K.RagebotStyle(v115.Data.Ragebot.KnifeMode) == "Original"
 local far = visits and arg._hitscanStrategy.TooFarToStand(arg4.AliveState.RootPart)
-if visits and not arg._hitscanStrategy:VisitNow(item, far) then
+if visits and not arg._hitscanStrategy:VisitNow(item, far, knifeSpare(arg4)) then
 K.ShotWhy = "hide"
 pcall(function()
 arg._hitscanStrategy._partGlue:Free(arg5)
