@@ -88107,6 +88107,22 @@ lastFallback = best
 end)
 return lastFallback
 end
+-- Target Player: while the picked one is alive the card shows nobody else, whoever the ragebot is on right now (dead or not
+-- an enemy any more: the ragebot takes the others, and the card goes along)
+local function pickedTarget()
+local name, fighters = config.Data.Ragebot.TargetPlayer, K.TargetHudFighters
+if type(name) ~= "string" or name == "" or name == "All" or fighters == nil then return nil end
+for player, state in pairs(fighters.EnemyByPlayer) do
+if player.Name == name then
+local alive = state.Character and state.Character.State
+if alive ~= nil and alive.Alive and alive.Humanoid ~= nil then
+return { FighterState = state, AliveState = alive }
+end
+return nil
+end
+end
+return nil
+end
 local function alwaysShow()
 local settings = config.Data.Ragebot.TargetHud
 return settings.Enabled == true and settings.AlwaysShow ~= false
@@ -88209,7 +88225,10 @@ end
 local lastCall = 0
 local standalone = game:GetService("RunService").Heartbeat:Connect(LPH_NO_VIRTUALIZE(function()
 if os.clock() - lastCall < 0.25 then return end
-if alwaysShow() then
+local picked = pickedTarget()
+if picked ~= nil then
+pcall(updateCard, picked, true)
+elseif alwaysShow() then
 pcall(updateCard, fallbackTarget(), true)
 else
 hide()
@@ -88221,6 +88240,11 @@ return {
 Hide = function()
 lastCall = os.clock()
 K.HudAimTarget = nil
+local picked = pickedTarget()
+if picked ~= nil then
+updateCard(picked)
+return
+end
 if alwaysShow() then
 local target = fallbackTarget()
 if target ~= nil then
@@ -88235,6 +88259,7 @@ lastCall = os.clock()
 -- the ragebot's real target (before the Always Show fallback), read by the Team HUD
 K.HudAimTarget = target ~= nil and target.FighterState ~= nil and target.FighterState.Player or nil
 K.HudAimTargetAt = lastCall
+target = pickedTarget() or target
 if target == nil and alwaysShow() then target = fallbackTarget() end
 updateCard(target)
 end,
