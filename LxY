@@ -84979,7 +84979,7 @@ K.AvoidOOBPosition = M.AvoidOOBPosition
 -- there it is too late to change sides.
 do
 local KEEP = 300 -- seconds a side stays ruled out
-local UPPER, LOWER = Vector3.new(0, -0.7, 0.05), Vector3.new(0, -3.85, 0.05) -- the two stands, seen from the head
+local UPPER, OVER, LOWER = Vector3.new(0, -0.7, 0.05), Vector3.new(0, 1.4, 0.05), Vector3.new(0, -3.85, 0.05) -- the stands, seen from the head
 local known = setmetatable({}, { __mode = "k" })
 
 local function within(box, point, margin)
@@ -85029,7 +85029,7 @@ local rootAt, headAt = placesOf(aliveState)
 if shown and rootAt ~= nil then
 local parts = getOOBParts()
 if #parts > 0 then
-upper, lower = deadly(headAt + UPPER, rootAt, parts), deadly(headAt + LOWER, rootAt, parts)
+upper, lower = deadly(headAt + UPPER, rootAt, parts) or deadly(headAt + OVER, rootAt, parts), deadly(headAt + LOWER, rootAt, parts)
 foe.upperAt = upper and now or foe.upperAt
 foe.lowerAt = lower and now or foe.lowerAt
 end
@@ -85545,10 +85545,69 @@ arg4:ShootEncoded(v121, v122, resolveGunHeadPart(arg3.AliveState, arg4) or hitbo
 end
 end
 
--- Counter style: KH's place at him and KH's packet, without KH's settings. `below` = the stand under him.
--- height = this far above his head instead (below it when negative): out of reach of a melee weapon, same packet.
--- Returns where we go and the shot (nil = no head to hold on to).
-index2.PlanRide = function(arg, target, gun, ourPart, below, height)
+-- Counter style: where we stand at him, seen from his head. The server shoots this packet straight down (up with `below`) from our
+-- root. The hitbox that line meets first is the one that is hit; if it meets none, the head we name is taken. A ray does not
+-- see the part it starts in, and KH's 0.7 under the middle of the head is inside the head: on everybody who stands upright it
+-- went on into the body (recordings: line met the body = 8 / 80, met the head or nothing = 12 / 120).
+--  over   = he stands upright: just outside the head, over it, so that the line meets the head first.
+--  height = this far above his head in the world instead, however he leans (below it when negative).
+--  neither = KH's place: right for somebody who lies or is upside down (his body is not under his head then).
+local function standAt(aliveState, gun, hitboxHead, below, height, over)
+local place = K.HeadPlace(hitboxHead)
+local up = place ~= nil and place:VectorToObjectSpace(Vector3.new(0, 1, 0)) or nil
+if up == nil or up.Y < 0.1 then
+up = Vector3.new(0, 1, 0)
+end
+if height ~= nil then
+return up * height + Vector3.new(0, 0, 0.05)
+end
+local byName = aliveState.TargetPartsByName
+local part = resolveGunHeadPart(aliveState, gun) or hitboxHead
+if below then
+-- under him the line has to start inside the body (crouching he is shorter than KH's 3.85)
+local body = byName ~= nil and (part ~= hitboxHead and byName.HitboxBodySmall or byName.HitboxBody) or nil
+local okBody, bottom = pcall(function() return place:PointToObjectSpace(body.Position).Y - body.Size.Y / 2 + 0.3 end)
+return Vector3.new(0, okBody and bottom == bottom and math.clamp(bottom, -3.85, -1.5) or -3.85, 0.05)
+end
+-- where the hitbox that counts has its middle, and how big it is (a Sniper counts on the small one only)
+local okSize, middle, size = pcall(function()
+local seen = Vector3.new(0, 0, 0)
+if part ~= hitboxHead then
+seen = place:PointToObjectSpace(part.Position)
+if seen.Magnitude > 3 then
+seen = hitboxHead.CFrame:PointToObjectSpace(part.Position) -- (it went along with the head we hold)
+end
+if seen.Magnitude > 3 then
+seen = Vector3.new(0, 0, 0)
+end
+end
+return seen, part.Size
+end)
+if not over then
+if okSize and part ~= hitboxHead then
+return middle + Vector3.new(0, -math.clamp(size.Y / 4, 0.1, 0.7), 0.05) -- (0.7 would be outside the small one)
+end
+return vector
+end
+if not okSize then
+return up * 1.4 + Vector3.new(0, 0, 0.05)
+end
+-- just past the head as he holds it now
+local reach = (math.abs(up.X) * size.X + math.abs(up.Y) * size.Y + math.abs(up.Z) * size.Z) / 2
+return middle + up * (math.clamp(reach, 0.25, 2) + 0.35) + Vector3.new(0, 0, 0.05)
+end
+
+-- is he upright right now? (true / false, nil = cannot tell)
+K.IsUpright = function(aliveState)
+local okUp, up = pcall(function() return (K.HeadPlace(aliveState.HitboxHead) or aliveState.RootPart.CFrame).UpVector.Y end)
+if not okUp or type(up) ~= "number" or up ~= up then
+return nil
+end
+return up > 0.1
+end
+
+-- Returns where we go and the shot, KH's packet (nil = no head to hold on to).
+index2.PlanRide = function(arg, target, gun, ourPart, below, height, over)
 local hitboxHead = target.AliveState.HitboxHead
 if hitboxHead == nil then
 return nil, nil
@@ -85558,7 +85617,7 @@ below = below or v117(target.FighterState) == "Below"
 else
 below = height < 0
 end
-local offset = height ~= nil and Vector3.new(0, height, 0.05) or below and vector2 or vector
+local offset = standAt(target.AliveState, gun, hitboxHead, below, height, over)
 local park = arg._partGlue:Acquire(ourPart, hitboxHead)
 local place = below and v118(park.Position + offset, hitboxHead.Position) or park + offset
 K.LastGluedWorldCFrame = CFrame.new(hitboxHead.Position + offset)
@@ -95770,6 +95829,7 @@ local REACH = 11     -- above somebody with a melee weapon: at least this many s
 local REACH_MAX = 30 -- ... and as far as the gun still does its full damage, up to this
 local HOME = 1.5     -- standing still for somebody who sticks to us: this long without him, then hide again
 local SWING = 0.12   -- he is at us for this long after we hear his attack (we see him later than the server does)
+local OVER_MISS = 2  -- so many visits over his head that hit nothing: back to KH's place for him (until that one hits his body)
 local EARLY = 0.02   -- he comes at regular intervals: our shot leaves this long before the time worked out
 local foes = setmetatable({}, { __mode = "k" })
 local state = { doing = "", at = 0 } -- for the recorder
@@ -95873,12 +95933,21 @@ foes[key] = foe
 end
 local at = root.Position
 foe.key = key
+local hidden = not foe.shown
 foe.shown = math.max(math.abs(at.X), math.abs(at.Y), math.abs(at.Z)) < 50000
 if foe.shown then
 foe.shownAt = now2
 foe.since = foe.since or now2
+-- how he holds himself: from one appearance to the next it can be anything, during one it stays the same
+foe.upright = nil
+if K.IsUpright ~= nil then
+foe.upright = K.IsUpright(target.AliveState)
+end
+if hidden then
+foe.uprights = foe.upright and (foe.uprights or 0) + 1 or 0
+end
 else
-foe.wasOut = true
+foe.wasOut, foe.upright = true, nil
 if now2 - foe.shownAt > 0.1 then
 foe.since = nil
 end
@@ -96008,6 +96077,16 @@ if visit ~= nil and visit.sent > 0 and now2 - c.shotAt > ping + 0.15 then
 c.visit = nil
 if visit.gun == gun then
 local refused = (number(gun:GetAmmo()) or 0) >= visit.ammo -- (the ammo is still there: much too early)
+local did = visit.hp - hisHp
+if visit.over then
+if did > 0.5 then
+foe.overMiss = 0
+elseif not refused then
+foe.overMiss = (foe.overMiss or 0) + 1
+end
+elseif visit.over == false and did > 0.5 and hisHp > 0 and perShot(gun.Info) >= HEAVY and did < perShot(gun.Info) * 0.9 then
+foe.overMiss = 0 -- (only his body: he does stand upright)
+end
 if hisHp < visit.hp - 0.5 then
 if visit.walk then
 foe.arrive, foe.gap = math.max(foe.arrive - 0.005, ARRIVE_MIN), math.max(foe.gap * 0.8, GAP_MIN)
@@ -96143,8 +96222,15 @@ c.phase, c.readyAt = "hide", now2 + foe.gap * (0.75 + math.random() * 0.5)
 end
 -- at him; `shoot` = also send a shot
 local function stick(doing, shoot, pace)
+-- over his head when he is upright, or always was when he came out
+local upright = foe.upright
+if upright == nil then
+upright = (foe.uprights or 0) >= 3
+end
+local over = upright and height == nil and side ~= "below" and (foe.overMiss or 0) < OVER_MISS
+state.stand = height or side == "below" and "under" or over and "over" or "in"
 local function ride()
-return arg._hitscanStrategy:PlanRide(target, gun, ourPart, side == "below", height)
+return arg._hitscanStrategy:PlanRide(target, gun, ourPart, side == "below", height, over)
 end
 local place, fire = ride()
 if place == nil then
@@ -96161,7 +96247,7 @@ c.left = expected - 1
 end
 c.shotAt, c.fired, c.hold = now2, gun, ride
 if c.visit ~= nil then
-c.visit.sent = c.visit.sent + 1
+c.visit.sent, c.visit.over = c.visit.sent + 1, over
 end
 c.times[gun] = now2
 fire()
@@ -114085,7 +114171,7 @@ do -- CLR
                 local doing = counter ~= nil and os.clock() - counter.at < 0.1 and counter.doing or ""
                 if doing ~= (S.counter or "") then
                     S.counter = doing
-                    put({ e = "counter", doing = doing })
+                    put({ e = "counter", doing = doing, stand = counter ~= nil and counter.stand or nil })
                 end
                 if name ~= S.pose then
                     S.pose, S.poseAt = name, now
